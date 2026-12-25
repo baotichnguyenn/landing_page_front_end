@@ -49,9 +49,52 @@ button.circle:enabled:hover,#theme:hover,[data-motion]:hover{background:var(--pa
 .split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap)}
 .split>*{min-width:0}
 /* Start each inner page directly with its main task. */
-#campuses{--accent:#91dfed}
-#registration{--accent:#ffda80}
-#calendar{--accent:#9fe3bd}
+/* Interior page accents and motion */
+main:has(> #campuses){--page-accent:#91dfed}
+main:has(> #registration){--page-accent:#ffda80}
+main:has(> #calendar){--page-accent:#9fe3bd}
+main:has(> :is(#campuses,#registration,#calendar)){
+ --accent:var(--page-accent);
+ --accent-wash:color-mix(in srgb,var(--page-accent) 26%,transparent);
+ --reveal-time:420ms;
+ --response-time:210ms;
+ --settle:cubic-bezier(.22,.8,.28,1);
+ & .chapter h2:after{
+  content:"";display:block;width:1.45em;height:6px;margin-top:.28em;
+  border-radius:60% 40% 55% 45%;background:var(--page-accent);rotate:-2deg
+ }
+ & :is(.choices,.explore) button[aria-pressed=true]{border-color:var(--page-accent)}
+ & summary:after{
+  display:grid;place-items:center;flex:none;width:32px;height:32px;
+  border-radius:50%;background:var(--accent-wash);color:var(--ink)
+ }
+ & .calendarGrid button:enabled:not([aria-pressed=true]):hover{box-shadow:inset 0 0 0 3px var(--page-accent)}
+ @media(prefers-reduced-motion:no-preference){
+  & h1 span{animation:schoolTilt 680ms var(--settle)}
+  & :is(.focusRoom,#campusInfo,.calendarGrid,.steps li,details[open]>:not(summary)){
+   animation:schoolRise var(--reveal-time) var(--settle) backwards
+  }
+  & .steps li:nth-child(2){animation-delay:70ms}
+  & .steps li:nth-child(3){animation-delay:140ms}
+  & .steps li:nth-child(n+4){animation-delay:210ms}
+  & :is(.explore img,.calendarGrid button), & .steps li:before, & summary:after{
+   transition:translate var(--response-time) var(--settle),rotate var(--response-time) var(--settle)
+  }
+  & .explore button:is(:hover,:focus-visible,[aria-pressed=true]) img{translate:0 -4px;rotate:-6deg}
+  & summary:is(:hover,:focus-visible):after{rotate:12deg}
+  & .calendarGrid button:enabled:is(:hover,:focus-visible){translate:0 -2px}
+  & .steps li:hover:before{rotate:-8deg;translate:0 -3px}
+  @supports(animation-timeline:view()){
+   & .chapter h2:after{
+    transform-origin:left;animation:schoolStroke linear both;
+    animation-timeline:view();animation-range:entry 0% entry 100%
+   }
+  }
+ }
+}
+@keyframes schoolStroke{from{scale:.2 1}to{scale:1}}
+@keyframes schoolTilt{from{rotate:-24deg;scale:.8}60%{rotate:12deg;scale:1.08}to{rotate:0deg;scale:1}}
+@keyframes schoolRise{from{opacity:.55;translate:0 8px}to{opacity:1;translate:0 0}}
 main>.chapter:first-child:is(#campuses,#registration,#calendar){
  padding-top:clamp(32px,4vw,68px);
  background-image:radial-gradient(ellipse 66% 480px at 12% 0,color-mix(in srgb,var(--accent) 24%,transparent),transparent)
