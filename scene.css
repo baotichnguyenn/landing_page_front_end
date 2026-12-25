@@ -1,0 +1,120 @@
+.riverside{
+ --line:#203453;--skyline:#2a405c;--white:#fffaf0;--path:#fff0cf;
+ --navy:#254676;--book:#7abbd7;--coral:#f3805c;--window:#9dd6e5;
+ --mist:#e3eef0;--skywash:#c4e2e9;--cloud:#fffef9;
+ --grass:#c7d98b;--leaf:#77ad79;--sage:#d7e5bf;
+ --water:#a7dee5;--sea:#72bed8;--ocean:#397eaa;
+ --foam:#f7ffff;--lamp:#fff6d0;
+}
+.night.riverside{
+ --line:#0b2038;--skyline:#ebeddf;--white:#f4e6ca;--path:#ffdc93;
+ --navy:#315380;--book:#669ac3;--coral:#d66e4f;--window:#ffce54;
+ --mist:#1a324c;--skywash:#25465e;--cloud:#354b61;
+ --grass:#849c72;--leaf:#438676;--sage:#355960;
+ --water:#428ba6;--sea:#245a80;--ocean:#153958;
+ --foam:#c5e7ea;--lamp:#fff1c4;
+}
+.drawing{fill:none;stroke:var(--line);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.drawing :is(path,circle){transition:fill .38s,stroke .38s}
+.drawing .pen{fill:none;stroke-width:3.2}
+
+.intro{text-align:center;position:relative;padding-top:max(150px,11.9vw)}
+.intro h1{font-size:clamp(65px,6.1vw,120px);margin:0;line-height:1.23}
+em{position:relative}
+em svg{position:absolute;bottom:-.09em;left:1%;width:100%;height:.18em}
+.intro p{font-size:clamp(17px,1.4vw,26px);margin:1.65vw 0}
+
+.moon,.night .daylight{display:none}
+.night .moon{display:block}
+.sail{transform-origin:90px 150px;animation:rock 5s ease-in-out infinite alternate}
+.clouds{animation:drift 14s ease-in-out infinite alternate}
+.flag{transform-box:fill-box;transform-origin:right;animation:flutter 2s ease-in-out infinite alternate}
+.paused *{animation-play-state:paused!important}
+@keyframes rock{from{transform:translateY(-5px) rotate(-4deg)}to{transform:translateY(5px) rotate(4deg)}}
+@keyframes drift{to{transform:translateX(28px)}}
+@keyframes flutter{to{transform:skewY(6deg)}}
+
+.riverside{--meadow:#eaf1c9;--shallows:#beeaf4;--stream:#76c8e6;--current:#5bb5d8}
+.night.riverside{--meadow:#294952;--shallows:#3a7691;--stream:#285b80;--current:#214969}
+.hero{position:relative;margin-top:calc(-1 * var(--head));height:max(675px,55.56vw);overflow:visible}
+.valley{position:absolute;width:100%;bottom:-1px;left:0;display:block}
+.drawing,.bank,.turnArt{pointer-events:none}
+.intro{padding-top:max(134px,10.8vw)}
+
+main .chapter:is(.riverLeft,.riverRight){background:transparent;padding-block:clamp(36px,4vw,72px)}
+.riverside .chapter:before,.riverside .chapter:after{display:none}
+.riverside .chapter .wrap{width:min(79%,1240px);position:relative}
+.riverRight .wrap{right:3.3%}
+.riverLeft .wrap{left:3.3%}
+.bank{position:absolute;left:0;top:-1px;height:calc(100% + 2px);width:15.277778%;z-index:-1}
+.bank.east{right:0;left:auto;transform:scaleX(-1)}
+.riverTurn{height:clamp(206px,20.83vw,380px);position:relative}
+.turnArt{position:absolute;inset:-1px 0;width:100%;height:calc(100% + 2px)}
+.fromEast .turnArt{transform:scaleX(-1)}
+.landing{display:inline-flex;align-items:center;gap:clamp(9px,1.1vw,20px);position:absolute;left:34%;top:22%;transform:translate(-50%,-50%);text-decoration:none;color:var(--ink);border-radius:20px;white-space:nowrap;line-height:1.4}
+.fromEast .landing{left:66%}
+.landing strong{font:500 clamp(24px,2.1vw,39px)/1.3 Lora}
+.landing strong span{font:600 .75em Be}
+.landing small{display:block;font-size:clamp(14px,1.15vw,21px);font-weight:400;color:var(--text)}
+.hero .landing{top:auto;bottom:1.1vw;left:27%;transform:translateX(-50%)}
+.bend3 .landing{left:48%;top:80%}
+.landmark{width:clamp(72px,7vw,132px);transition:transform .22s var(--ease)}
+.landing:is(:hover,:focus-visible) .landmark{transform:translateY(-4px) rotate(-4deg)}
+.landing:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-color:#ffc229;text-decoration-thickness:3px;text-underline-offset:5px}
+.rushes{position:absolute;right:24%;bottom:12%;width:12%}
+.fromEast .rushes{left:24%;right:auto}
+.bend3 .rushes{left:69%;bottom:70%}
+
+@media(max-width:1100px){
+ .hero{height:calc(310px + 35vw)}
+ .intro h1{font-size:6.2vw}
+ .intro p{margin:22px auto}
+ .riverside .chapter .wrap{width:80%}
+ .riverRight .wrap{right:4%}
+ .riverLeft .wrap{left:4%}
+ .hero .landing{bottom:.35vw}
+ .hero .landmark{width:7vw}
+}
+@media(max-width:760px){
+ .hero{height:calc(308px + 73vw)}
+ .intro{padding:114px 12px 0}
+ .intro h1{font-size:clamp(46px,12vw,64px);line-height:1.12}
+ .intro em{display:block;width:max-content;margin:auto}
+ .intro p{font-size:15px;margin:26px auto 20px;max-width:270px}
+ .valley{height:auto}
+ .hero .landing{left:36%;bottom:-16px}
+ .hero .landmark{width:clamp(42px,9vw,64px)}
+ .landing strong{font-size:21px}
+ .landing small{font-size:13px}
+ .riverTurn{height:174px}
+ .landmark{width:53px}
+ .landing{top:16%;left:37%}
+ .fromEast .landing{left:61%}
+ .bend3 .landing{top:83%;left:49%}
+ .rushes{width:20%}
+ .riverside .chapter .wrap{width:82%}
+
+}
+
+.riverside .chapter.invite{padding-block:clamp(68px,7vw,120px)}
+.riverside #trust{padding-top:clamp(58px,5vw,120px)}
+@media(max-width:600px){
+ .valley .academy{transform:translate(431px,-123px) scale(1.1)}
+ .valley .clouds{transform:translateY(-35px)}
+ .valley .grove{transform:translate(-49px,-87px) scale(1.14)}
+ .hero .landing{z-index:1}
+
+ .landing strong{font-size:19px}
+ .landing small{font-size:12px}
+ .bend3 .rushes{bottom:71%}
+}
+
+@media(max-width:760px){
+
+ .bend3 .rushes{bottom:74%;left:62%}
+ .riverside .landing{outline-offset:6px}
+}
+
+/* One non-interactive boat travels across all the SVGs, including the footer. */
+.boat{position:absolute;z-index:2;left:0;top:0;overflow:visible;transform-origin:0 0;will-change:transform;pointer-events:none}
+.riverside main>.hero{animation:none}

@@ -1,0 +1,138 @@
+@font-face{font-family:Be;src:url(assets/be.woff);font-display:swap}
+@font-face{font-family:Be;src:url(assets/be-semibold.woff);font-weight:600 800;font-display:swap}
+@font-face{font-family:Lora;src:url(assets/lora.woff);font-display:swap}
+@font-face{font-family:Lora;src:url(assets/lora-i.woff);font-style:italic;font-display:swap}
+*{box-sizing:border-box}
+body{--paper:#fffbf0;--ink:#0d2c7c;--text:#2e3a5c;--panel:#fdfef9;--wash:#e8f8fe;--action:#0d2c7c;--on:white;--linecolor:#c4d4de;margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Be,sans-serif}
+body.night{--paper:#12203a;--panel:#202d40;--ink:#fffbf0;--text:#ecf4fa;--wash:#1a324c;--action:#ffdb80;--on:#12203a;--linecolor:#48657d}
+h1,h2{font:400 clamp(36px,4vw,64px)/1.19 Lora,serif;letter-spacing:-.035em;margin:0 0 24px}
+h2{font-size:clamp(32px,3.35vw,52px)}
+h3{line-height:1.4;margin:24px 0 6px;font-size:20px}
+p{color:var(--text);white-space:pre-line;margin:12px 0 20px}
+a,button,summary{color:inherit;cursor:pointer;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{border:none;padding:0;background:none;font-weight:600}
+a{text-underline-offset:5px}
+a:hover,summary:hover{color:#2176ab}
+.night a:hover,.night summary:hover{color:#ffdb80}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #2984c4;outline-offset:4px}
+main:focus{outline:none}
+.skip{position:absolute;top:-100px}
+.skip:focus{top:0;background:var(--panel);z-index:8}
+
+/* The sky starts in the last chapter's breathing room. No overlay covers its controls. */
+body{
+ --sky-depth:clamp(76px,7vw,118px);
+ --sky-edge:#9ed6e8;--haze:#ffe8b6;--sea-mist:#b1cfe0;--cape:#6898b8;
+ --surf:#82cce6;--spindrift:#c0e5f6;--sea-light:#4e99bd;--sea-mid:#23517e;--sea-deep:#102542;
+ --shore-sky:linear-gradient(to top,var(--sky-edge),transparent var(--sky-depth))
+}
+body.night{
+ --sky-edge:#274b6d;--haze:#806870;--sea-mist:#355e7d;--cape:#243e5d;
+ --surf:#4e81a2;--spindrift:#86bbdb;--sea-light:#2f6487;--sea-mid:#14365b;--sea-deep:#0b172c
+}
+main{background-image:var(--shore-sky)}
+main>.chapter.tint:last-child{background-image:var(--shore-sky);padding-bottom:var(--sky-depth)}
+main>.chapter.tint:last-child:before{background:var(--wash)}
+main>.chapter.tint:last-child:after{display:none}
+
+/* The boat is positioned in document coordinates. Only the inner stage is relative. */
+footer{color:#fffbf0;--berth:clamp(118px,10.6vw,195px);--waterline:clamp(14px,1.4vw,26px)}
+.riverside footer{--berth:clamp(136px,12.8vw,230px);--waterline:clamp(30px,2.55vw,48px)}
+.footContent{
+ --tower:clamp(102px,10vw,175px);--beacon-x:87%;
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;
+ min-height:var(--berth);padding-top:var(--waterline);
+ background:linear-gradient(var(--sky-edge),var(--haze) var(--waterline))
+}
+.harbour{position:absolute;inset:calc(-1 * var(--sky-depth)) 0 0;overflow:hidden;pointer-events:none}
+.headlands,.sea,.mouth,.lighthouse,.lightshaft{position:absolute;display:block}
+.headlands{width:100%;height:calc(var(--waterline) + var(--sky-depth));top:1px}
+.riverside .headlands{mask-image:linear-gradient(90deg,transparent 11%,#000 21%)}
+.sea{inset:calc(var(--waterline) + var(--sky-depth)) 0 0;background:linear-gradient(var(--sea-light),var(--sea-mid) 42%,var(--sea-deep) 90%)}
+.sea svg{width:100%;height:100%;display:block}
+.mouth{top:calc(var(--sky-depth) - 1px);width:100%;height:calc(var(--berth) * .51)}
+.lighthouse{
+ height:var(--tower);left:var(--beacon-x);transform:translateX(-50%);
+ top:calc(var(--sky-depth) + var(--waterline) - var(--tower) * .57)
+}
+.lightshaft{
+ right:calc(100% - var(--beacon-x));width:65%;height:calc(var(--tower) * 1.32);
+ top:calc(var(--sky-depth) + var(--waterline) - var(--tower) * .4);
+ background:linear-gradient(90deg,transparent,#fff6cd33 49%,#ffe4a286 75%,#fffbd4);
+ clip-path:polygon(0 36%,100% 0,100% 3%,0 100%);
+ mask-image:linear-gradient(180deg,#000 38%,transparent 84%)
+}
+.signature{
+ position:relative;align-self:center;justify-self:start;left:48%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:.32em;white-space:nowrap;text-decoration:none;
+ font:400 clamp(38px,4.16vw,78px)/1.1 Lora,serif;letter-spacing:-.052em;
+ color:#fffbea;opacity:.68;mask-image:linear-gradient(#000 15%,#0009 75%,#0002);
+ transition:opacity .32s
+}
+.signature span{display:grid;place-items:center;background:#fffbea;border-radius:50%;width:1.05em;height:1.05em;flex:none}
+.signature img{width:56%}
+footer .signature:is(:hover,:focus-visible){opacity:1;color:#fffbea;mask:none}
+.footGrid{
+ position:relative;display:flex;justify-content:space-between;align-items:center;gap:1.4vw;
+ padding:5px 4.5% clamp(12px,1.1vw,22px);line-height:1.5;font-size:clamp(13px,1vw,17px)
+}
+.campusLine{display:flex;white-space:nowrap;align-items:baseline;column-gap:.65em;justify-content:start}
+.campusInfo h3{margin:0;color:#ffdb80;font-size:1.12em}
+.campusInfo p{color:#d5ecfb;margin:2px 0 0}
+footer a:hover,footer summary:hover{color:#ffdb80}
+.channels{position:relative;display:flex;align-items:center;gap:8px;width:max-content}
+.channels details{border:none}
+.channels>a,.channels summary{
+ display:grid;place-items:center;width:42px;height:42px;
+ border:1px solid #c9eefa80;border-radius:50%;padding:0;list-style:none;font-size:13px
+}
+.channels summary::-webkit-details-marker{display:none}
+.channels svg{width:21px;fill:currentColor}
+.channels>a{text-decoration:none}
+.channels>a[aria-disabled]{pointer-events:none;opacity:.72}
+.channels>a:hover,.channels summary:hover,.channels details[open] summary{background:#ffdb80;color:#12203a}
+.channels .contactPanel{
+ position:absolute;z-index:3;bottom:calc(100% + 12px);left:0;
+ min-width:238px;padding:10px;max-height:calc(94dvh - var(--head) - 65px);overflow:auto;
+ background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 6px 30px #12203a42
+}
+.contactPanel>a{display:block;padding:10px;font-size:14px}
+.contactPanel a:hover{color:var(--ink)}
+.channels .contactPanel :focus-visible{outline-color:var(--ink)}
+.locations{display:none}
+.locations summary{display:flex;width:auto;border-radius:30px;padding:0 13px;gap:6px}
+.locations svg{width:14px}
+.locations[open] svg{rotate:180deg}
+.locations .contactPanel{width:min(336px,90vw);padding:18px 20px;font-size:14px}
+.locations .schoolEmail{padding:4px 0}
+.locations .campusInfo{display:block;margin-top:13px}
+.locations h3{color:var(--ink)}
+.locations p{color:var(--text);margin:4px 0}
+.locations .campusInfo a{display:inline-block;padding-block:5px}
+@media(min-width:1200px){
+ .riverside .signature{font-size:clamp(49px,4.7vw,90px)}
+}
+@media(max-width:1199px){
+ .footGrid{justify-content:center;gap:5vw;padding:5px 0 12px}
+ .footGrid>.campusInfo{display:none}
+ .locations{display:block}
+ .channels .contactPanel{left:auto;right:0}
+ .signature{font-size:min(5.55vw,42px)}
+}
+@media(max-width:630px){
+ .footGrid>.schoolEmail{display:none}
+ .channels{gap:clamp(5px,2.2vw,13px)}
+ .channels>a,.channels summary{height:44px}
+ .channels>a,.channels details:not(.locations) summary{width:44px}
+ .channels .contactPanel{right:50%;transform:translateX(50%)}
+ .signature{font-size:6.6vw;left:47.3%;gap:.26em}
+ .footContent{--tower:clamp(80px,20vw,98px);--beacon-x:90%}
+ .footGrid{padding-bottom:10px}
+}
+@media(max-width:350px){
+ .locations summary{padding:0 8px}
+ .channels{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){footer :is(a,summary){transition:none}}

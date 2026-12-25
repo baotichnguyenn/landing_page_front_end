@@ -1,0 +1,18 @@
+# Private material and local tools
+/design/
+/reference_content/
+/Microsoft/
+/.taste-skill/
+/evidence/
+/AGENTS.md
+/REQUIREMENTS.md
+.vercel/
+.env*
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+# Recreated from source
+/dist/
+/syllabus-*.html
+/*.zip

@@ -1,0 +1,98 @@
+# Columbus School
+
+The bilingual site runs in the browser with plain HTML, CSS and JavaScript. Node builds a static bundle. There is no package installation, database or CMS login.
+
+## Run and demo
+
+1. In the repository root, run `node build.mjs` using a modern Node installation. Development checks used Node 26.
+2. Open `dist/index.html#day` or serve `dist/` with a static server. For a quick edit cycle, open the root `index.html`, refresh after editing, and rebuild before testing the printable curriculum.
+3. Select a class and scroll from arrival through collection. The heading and class buttons stay below the navigation while the active block and photo change. Scroll back up to reverse. Switching classes while pinned starts the new timetable at arrival.
+4. Test both languages, phone and desktop widths, and the night theme. Run `node verify.mjs` on Windows for the browser suite.
+
+## Architecture
+
+| Layer | Files and responsibilities |
+|---|---|
+| Entry and navigation | `index.html` loads local fonts, styles and deferred scripts in dependency order. `app.js` owns the URL hash, page state, language, menu, keyboard and route rendering. Keep the script order when adding modules. |
+| School data | `school.js` is the school catalogue. `content.js` maps it to routes, bilingual labels and structured editorial data. `english.js` holds longer English translations. |
+| Views | `components.js` renders the page sections, shared controls and footer. `booking.js` renders the support page and validates the email draft. `footer-controls.js` handles contact disclosures. |
+| Interaction | `scene.js` draws the river, boat and harbour. `timetable.js` measures the available space, maps native scroll progress to a row and photo, and disconnects listeners when a view changes. Very short screens use the full list. |
+| Styling | `style.css` defines brand tokens, typography and the footer. `scene.css` handles the illustrated landscape. `flow.css` controls sections, responsive layout and the timetable. |
+| Delivery | `build.mjs` runs `print.mjs` to create both curriculum editions and copies the public files to `dist/`. `vercel.json` selects the build command and output directory. |
+
+## Where to store updates
+
+| Material | Location and handling |
+|---|---|
+| Approved school information, fees, dates, posts and schedule changes | Commit the relevant catalogue and translation files together. The editing table below gives the exact keys. Use Git history for previous versions. |
+| Public photos, illustrations, partner marks and fonts | Put optimized, approved files in `assets/`. Prefer lowercase hyphenated names. Add bilingual descriptions where used and include new file patterns in the `build.mjs` allowlist. Keep font licences with the fonts. |
+| Brand masters and reference material | Keep source art and guidelines in local `design/`, and incoming copy, wireframes and dated reference exports in local `reference_content/`. Both folders are ignored. Archive originals in the school's restricted shared storage so other editors can retrieve them. |
+| Generated files | `dist/`, `syllabus-vi.html`, `syllabus-en.html` and root ZIPs are local outputs. Rebuild them from source. Keep screenshots and reports in `evidence/` and browser profiles in `.taste-skill/`. These are excluded from Git. |
+
+Anything included in the site scripts is public even if a view hides it. Keep private records, consent forms and credentials outside the site.
+
+## Change a timetable
+
+1. In `school.js`, find the class under `chuong-trinh` → `tabs[5].schedule.classes`. Edit the ordered `rows` pairs containing the time range and source activity label.
+2. In `content.js`, the exact source label is the key in `activities`. Each value contains the Vietnamese label, English label and scene key. For example, the arrival entry uses `["Đón trẻ","Arrival","arrival"]`.
+3. The scene key selects a photo and icon in `dayScenes`. The arrival pair `["banner3","le-tan"]` loads `assets/hero-banner3.webp` and `assets/le-tan.png`. The care illustration uses `care.jpg`. Describe new photos in `dayPhotos` and update the build allowlist. Choose different images for consecutive blocks. The current photos illustrate school life and are reused across classes.
+4. Rebuild and check `#day` plus the river destination for the class. Keep the order of the six classes aligned with the river stops.
+
+## Publish through Git and Vercel
+
+Use the repository root as the Vercel project root and `main` as the production branch. The checked-in configuration builds with `node build.mjs` and serves `dist`. For edits, create a branch, review the changes, commit the source and push the branch. Check the deployment URL in Vercel before merging to `main`.
+
+```sh
+git switch -c update/school-day
+node build.mjs
+node verify.mjs
+git status --short
+git add school.js content.js
+git diff --cached
+git commit -m "Update the school day"
+git push -u origin update/school-day
+```
+
+Adjust the staged paths to include all changed translations, scripts and approved assets. After merging, match the deployed commit to `main` and open `/#day` on the project's domain. If the deployment fails, review the build log and check filename case and asset inclusion. Revert a faulty release with a new Git revert commit.
+
+
+## Site map
+
+| Hash | Content | Implementation |
+|---|---|---|
+| #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js |
+| #co-so | Campus explorer, food, syllabus, milestones, health | components.js, print.mjs |
+| #tuyen-sinh | Admissions steps, regulations, fees, discounts | components.js |
+| #ho-tro | Calendar, trial or visit request, FAQ, contacts, vacancies | booking.js |
+| #bai-viet/N | Eight original articles, zero-based index | app.js, components.js |
+
+The router, header, locale preference, mobile disclosure behavior and keyboard handlers live in app.js. The section IDs and old hash map are in content.js. Keep old article positions and hashes stable. Every page blends its final section into the same illustrated shoreline. The homepage boat sails into the sea to the left of the school name. On the standalone curriculum pages the shoreline is visible on screen and hidden in print. The shared footer has a blank Zalo URL. Only fill zaloUrl in content.js when the school supplies the destination. Facebook opens a school search until there is a verified account.
+
+## Editing the content
+
+Use trusted editorial inputs. These modules are local JavaScript, with text interpolated into HTML. Sanitize untrusted content before any CMS ingestion. Keep both language editions aligned. Run the build and visual tests after changes.
+
+| Content | Where to edit |
+|---|---|
+| Staff, partners, credentials | school.js, PAGES entry gioi-thieu, tabs 4, 3 and 2 respectively. Roles in english.js. The single #trust strip uses the bilingual descriptions in content.js. The old #partners URL opens #trust. Keep logo assets and the build allowlist in sync. The credential display uses the supplied transparent logo variants. |
+| Articles | school.js, tin-tuc, tabs[0].posts. Add the matching English title, category, introduction and body in en.articles. Dates are shared. |
+| Timetables and ages | school.js, chuong-trinh tabs 5 and 4, JOURNEY. Add an entry to activities in content.js for each new schedule label. The age groups and class age ranges have different boundaries in the original. |
+| Curriculum | school.js, chuong-trinh tabs 0, 1, 2, 3, 6 and en.books in english.js. bookEntry in content.js supplies the interactive and printable versions. Never edit generated syllabus HTML by hand. |
+| Campus spaces, photos and nutrition | school.js co-so and suc-khoe, content.js zones and album, english.js meals. The schoolwide space captions are separate from each campus inventory. |
+| Tuition | school.js tuyen-sinh tab 1 tableGroups. Numbers are shared. Match row headings and offers in english.js. Policies and conditions are in tabs 0, 3 and 4 plus english.js. |
+| Calendar | school.js tuyen-sinh tab 2 calendar.months and events. Each month contains a year, one-based month and marks keyed by day. Mark public and holiday for closures. Event and trip are informational. Update en.events in the same term order. Revise year labels and the browser-test dates for a new academic year. |
+| Forms | booking.js and content.js purposes. Change the destination in school.js email. Only the language preference uses local storage. No bookings are saved on a server. |
+| Appearance | style.css holds brand tokens, fonts and footer. flow.css holds layout, interaction states and responsive rules. scene.css and scene.js control the river and its landmarks. The footer in components.js uses harbour() in scene.js, with contact menu behavior in footer-controls.js. At widths below 1200px the Contact menu contains both campus addresses and map links. The riverPlan in components.js pairs each homepage section with an optional class crossing. The boat follows the data-voyage SVG paths in scene.js. Keep their document order aligned with the banks and bends. The first stop is in the hero. The six labels and age ranges come from the class schedules in school.js. |
+
+## Checks
+
+Run `node verify.mjs` after building. The harness uses Node 26, Chrome installed in the Windows Program Files location, and a local temporary browser profile. It writes JPEG captures and results.json to evidence. It tests the 2026–27 calendar using January 2027 as a future fixture. The mail handler is intercepted in the test page and no email is sent. The project has no configured package manager, lint script or TypeScript project.
+
+## Before public release
+
+* Request official staff portraits and individual qualifications. The classroom photography is general and does not identify the named staff.
+* Confirm the school’s credential scope, tuition, offer conditions, expired job deadlines and 2026–27 calendar. Content comes from the supplied wireframe. The term list and date marks differ for some outings. Keep these independent until reconciled.
+* Verify Sun Ancora. The admissions and facility listings use 0335 247 123, while a contact block gives 0335 247 124. Current campus links use 123.
+* The source policy files are Vietnamese. English pages include editorial summaries and downloads of the originals. English editorial text is condensed in several sections. Have staff approve translations before publication.
+* No live availability, application processing or email delivery service was supplied. A visit or trial request opens a draft in the visitor’s email application. Sending the email and receiving confirmation from the school are separate steps. No payment or authentication code was located in the landing app.
+* The logo, crest and fonts come from the companion registration portal. The footer illustration uses layered SVG in scene.js and day and night colors in style.css. Additional school images, iconography and information come from the supplied design pack and website wireframe. Font licences are in assets.

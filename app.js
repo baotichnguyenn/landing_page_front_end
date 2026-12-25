@@ -1,0 +1,223 @@
+const $=q=>document.querySelector(q)
+const all=q=>[...document.querySelectorAll(q)]
+const preference=matchMedia('(prefers-reduced-motion: reduce)')
+const small=matchMedia('(max-width: 760px)')
+let english=false
+try{ english=localStorage.getItem('columbus-language')==='en' }catch{}
+const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,image:0,month:initialMonth,date:'',purpose:1,paused:preference.matches}
+const destinations=[homepage,facilities,registration,support]
+function navigation(){
+ return `<a class="brand" href="#home" aria-label="Columbus School"><img src="assets/logo.svg" alt="Columbus School" width="193" height="54"></a>
+ <button id="menu" aria-expanded="false" aria-controls="links" aria-label="${tr('Trình đơn','Menu')}">☰</button>
+ <nav id="links" aria-label="${tr('Điều hướng chính','Main navigation')}">
+ ${map(catalogue,([id,vi,en,sections],i)=>`<div class="navitem">
+ <a href="#${id}" ${state.page===i?'aria-current="page"':''}>${tr(vi,en)}</a>
+ <button data-toggle="${i}" aria-expanded="false" aria-controls="sub${i}" aria-label="${tr('Các mục','Sections')} · ${tr(vi,en)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
+ <div class="submenu" id="sub${i}" hidden>${map(sections,key=>link(key,pair(titles[key]),''))}</div></div>`)}</nav>
+ ${document.body.classList.contains('riverside')?'<button id="pause" data-motion></button>':''}
+ <button id="theme" aria-label="${tr('Chế độ tối','Dark theme')}" aria-pressed="${document.body.classList.contains('night')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/></svg></button>
+ <button id="language" aria-label="${tr('Switch to English','Đổi sang tiếng Việt')}"><span class="${english?'':'selected'}">VI</span> / <span class="${english?'selected':''}">EN</span></button>
+ ${link('registration',tr('Tuyển sinh','Admissions'),'primary')}`
+}
+function collapse(){
+ all('[data-toggle]').forEach(b=>b.setAttribute('aria-expanded',false))
+ all('.submenu').forEach(x=>x.hidden=true)
+}
+function closeMenu(){
+ collapse()
+ $('#links')?.classList.remove('open')
+ $('#menu')?.setAttribute('aria-expanded',false)
+}
+function motion(){
+ document.body.classList.toggle('paused',state.paused||preference.matches)
+ refreshRiver()
+ all('[data-motion]').forEach(b=>{
+   b.hidden=preference.matches
+   b.innerHTML=state.paused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg>'
+   b.setAttribute('aria-label',state.paused?tr('Tiếp tục chuyển động','Resume motion'):tr('Tạm dừng chuyển động','Pause motion'))
+ })
+}
+function updateBook(direction=0){
+ if(!$('#book'))return
+ const linear=small.matches||preference.matches
+ all('.spread').forEach((el,i)=>{
+  el.hidden=!linear&&state.leaf!==i
+  if(!el.hidden&&!linear&&direction&&el.animate){
+   el.animate([{opacity:.45,transform:'perspective(1400px) rotateY('+direction*19+'deg)',transformOrigin:direction>0?'left':'right'},{opacity:1,transform:'perspective(1400px) rotateY(0deg)'}],{duration:360,easing:'ease-out'})
+  }
+ })
+ $('#bookCount').textContent=(state.leaf+1)+' / '+bookOrder.length
+ all('[data-leaf]:is(button)').forEach((b,i)=>b.setAttribute('aria-pressed',i===state.leaf))
+ all('[data-turn]').forEach((b,i)=>b.setAttribute('aria-disabled',i?state.leaf===bookOrder.length-1:state.leaf===0))
+}
+function turn(i){
+ if(i<0||i>=bookOrder.length)return
+ const delta=i-state.leaf
+ state.leaf=i
+ updateBook(delta)
+}
+function resolveRoute(){
+ let [key,index]=location.hash.slice(1).split('/')
+ const n=Number(index)||0
+ if(key==='bai-viet'&&posts[n])return {page:0,key:'article',index:n}
+ if(Object.hasOwn(legacy,key)&&(!catalogue.some(c=>c[0]===key)||index!==undefined)){
+   if(key==='co-so')state.campus=n===1?1:0
+   if(key==='chuong-trinh'&&bookOrder.includes(n))state.leaf=bookOrder.indexOf(n)
+   key=legacy[key][n]||legacy[key][0]
+ }
+ if(key==='partners')key='trust'
+ if(key==='discover')key='why'
+ if(key==='schedule')key='day'
+ if(key==='main')key='home'
+ const page=catalogue.findIndex(([id,,,ids])=>id===key||ids.includes(key))
+ if(key==='health')return {page:1,key}
+ if(key==='values')return {page:0,key}
+ return page<0?{page:0,key:'home'}:{page,key}
+}
+function metadata(title){
+ const lang=english?'en':'vi'
+ document.documentElement.lang=lang
+ document.title=title+' · Columbus School'
+ $('meta[name="description"]').content=title+' · '+tr('Trường Mầm non Columbus School tại Hà Nội. Chương trình học, học phí và lịch học thử.','Columbus School in Hanoi. Explore preschool learning, tuition and trial days.')
+ $('.skip').textContent=tr('Đến nội dung','Skip to content')
+}
+function render(force=false){
+ closeMenu()
+ const {page,key,index}=resolveRoute()
+ const post=key==='article'?article(index):null
+ const changed=force||page!==state.page||post||$('#article')
+ state.page=page
+ const alongRiver=page===0&&!post
+ document.body.classList.toggle('riverside',alongRiver)
+ if(changed){
+  $('header').innerHTML=navigation()
+  $('footer').innerHTML=footer(alongRiver)
+  $('#main').innerHTML=post?`<article id="article" class="wrap">${link('news',tr('← Bảng tin','← News'))}<h1>${post.title}</h1><small>${post.meta}</small><p class="lead">${post.desc}</p>${map(post.body,x=>'<p>'+x+'</p>')}</article>`:destinations[page]()
+  motion()
+  bindDay()
+  bindRiver()
+ }else if(page===1){
+  $('#campusInfo').innerHTML=campusInfo()
+  pressed('campus',state.campus)
+ }
+ updateBook()
+ metadata(post?.title||pair(titles[key]||catalogue[page].slice(1)))
+ if(force)return
+ const top=key===catalogue[page][0]||post
+ let target=top?$('#main'):document.getElementById(key)||$('#main')
+ if(key==='syllabus'&&(small.matches||preference.matches)&&location.hash.startsWith('#chuong-trinh/'))target=all('.spread')[state.leaf]
+ target.setAttribute('tabindex','-1')
+ target.focus({preventScroll:true})
+ if(top)scrollTo(0,0)
+ else target.scrollIntoView()
+}
+function setLocale(){
+ const nearest=all('main>section,main>article').filter(el=>el.getBoundingClientRect().top<=innerHeight*.4).at(-1)
+ const offset=nearest?.getBoundingClientRect().top
+ const data=$('#enquiry')?new FormData($('#enquiry')):null
+ const folds=all('main details').map(x=>x.open)
+ english=!english
+ try{localStorage.setItem('columbus-language',english?'en':'vi')}catch{}
+ render(true)
+ all('main details').forEach((x,i)=>x.open=!!folds[i])
+ if(data)for(const [k,v] of data)$('#enquiry').elements[k].value=v
+ $('#language').focus({preventScroll:true})
+ const replacement=nearest&&document.getElementById(nearest.id)
+ if(replacement)scrollBy(0,replacement.getBoundingClientRect().top-offset)
+}
+function pressed(key,i){
+ all('button[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset[key])===i))
+}
+const choicesMap={
+ room:['dayBody',dayBody],campus:['campusInfo',campusInfo],age:['ageInfo',ageInfo],
+ zone:['roomInfo',facilityInfo],meal:['mealList',mealList]
+}
+document.addEventListener('click',event=>{
+ const el=event.target.closest('button,a')
+ if(!event.target.closest('header'))closeMenu()
+ if(!el)return
+ const d=el.dataset
+ if(el.id==='menu'){
+  const open=$('#links').classList.toggle('open')
+  collapse()
+  el.setAttribute('aria-expanded',open)
+  if(open)$('#links a').focus()
+  return
+ }
+ if('toggle' in d){
+  const sub=$('#sub'+d.toggle),opening=sub.hidden
+  collapse()
+  el.setAttribute('aria-expanded',opening)
+  sub.hidden=!opening
+  return
+ }
+ closeMenu()
+ if(el.id==='theme')el.setAttribute('aria-pressed',document.body.classList.toggle('night'))
+ if(el.id==='language')setLocale()
+ if('motion' in d){state.paused=!state.paused;motion()}
+ if('grade' in d){
+  state.room=Number(d.grade)
+  pressed('room',state.room)
+  $('#dayBody').innerHTML=dayBody()
+  bindDay()
+ }
+ if('purpose' in d){
+   state.purpose=Number(d.purpose)
+   if('campus' in d)state.campus=Number(d.campus)
+ }
+ if(el.matches('a')){
+  if(el.matches('.skip')){event.preventDefault();$('#main').focus();return}
+  if(el.hash&&el.hash===location.hash){event.preventDefault();render()}
+  return
+ }
+ for(const [key,[id,body]] of Object.entries(choicesMap)){
+  if(key in d){
+   state[key]=Number(d[key])
+   pressed(key,state[key])
+   document.getElementById(id).innerHTML=body()
+   if(key==='room')bindDay(true)
+  }
+ }
+ if('image' in d){
+  state.image=(state.image+Number(d.image)+album.length)%album.length
+  $('#album').innerHTML=galleryContent()
+ }
+ if('leaf' in d)turn(Number(d.leaf))
+ if('turn' in d)turn(state.leaf+Number(d.turn))
+ if('month' in d){
+  state.month+=Number(d.month)
+  $('#month').innerHTML=monthView()
+  const b=all('[data-month]').find(b=>b.dataset.month===d.month&&!b.disabled)||$('[data-month]:enabled')
+  b.focus({preventScroll:true})
+ }
+ if('date' in d)selectDate(d.date)
+ if(el.id==='clearDate')selectDate('')
+})
+document.addEventListener('focusin',e=>{
+ if(!e.target.closest('header')||($('#links.open')&&!e.target.closest('nav,#menu')))closeMenu()
+ else if(!e.target.closest('.navitem')?.querySelector('.submenu:not([hidden])'))collapse()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  const trigger=$('[data-toggle][aria-expanded="true"]')
+  if(trigger){collapse();trigger.focus()}
+  else if($('#links.open')){closeMenu();$('#menu').focus()}
+ }
+ if(e.target.closest('#book')&&!small.matches&&!preference.matches&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault()
+   if(e.target.closest('.spread'))$('#book').focus({preventScroll:true})
+   turn(state.leaf+(e.key==='ArrowRight'?1:-1))
+ }
+})
+document.addEventListener('input',e=>{
+ if(!e.target.closest('#enquiry'))return
+ clearError()
+ if(['purpose','campus'].includes(e.target.name))state[e.target.name]=Number(e.target.value)
+})
+document.addEventListener('submit',event=>{
+ if(event.target.id==='enquiry'){event.preventDefault();submitRequest(event.target)}
+})
+preference.addEventListener('change',()=>{state.paused=preference.matches;motion();updateBook()})
+small.addEventListener('change',()=>updateBook())
+window.addEventListener('hashchange',()=>render())
+render()

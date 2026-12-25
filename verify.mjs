@@ -1,0 +1,259 @@
+import fs from 'node:fs'
+import {spawn} from 'node:child_process'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {setTimeout as wait} from 'node:timers/promises'
+fs.mkdirSync('.taste-skill',{recursive:true});fs.mkdirSync('evidence',{recursive:true});
+const profile=fs.mkdtempSync(resolve('.taste-skill/check-'))
+const browser=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--no-first-run','--disable-background-networking','--user-data-dir='+profile,'--remote-debugging-port=0','about:blank'],{windowsHide:true,stdio:'ignore'})
+try{
+for(let i=0;i<100&&!fs.existsSync(profile+'/DevToolsActivePort');i++)await wait(150)
+const port=parseInt(fs.readFileSync(profile+'/DevToolsActivePort','utf8'))
+const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json()
+const ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl)
+await new Promise(r=>ws.onopen=r)
+let id=0,pending={}
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id)pending[m.id](m.result)}
+const send=(method,params={})=>new Promise(r=>{pending[++id]=r;ws.send(JSON.stringify({id,method,params}))})
+async function js(expression){let r=await send('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
+await send('Page.navigate',{url:pathToFileURL(resolve('dist/index.html')).href})
+await wait(850)
+const failures=[]
+async function go(hash){
+ await js("location.hash='"+hash+"'")
+ await wait(80)
+}
+async function shot(name,width,scale){
+ await wait(370)
+ const clip={x:0,y:await js('scrollY'),width,height:width<700?842:940,scale}
+ const file=await send('Page.captureScreenshot',{format:'jpeg',quality:89,clip})
+ fs.writeFileSync('evidence/'+name+'.jpg',Buffer.from(file.data,'base64'))
+}
+for(let width of [1440,375,390,768,1024,1920]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height:width<700?842:940,deviceScaleFactor:1,mobile:false})
+ for(const lang of ['vi','en']){
+  if(await js('document.documentElement.lang')!==lang)await js("document.querySelector('#language').click()")
+  for(const route of ['home','co-so','tuyen-sinh','ho-tro']){
+    await go(route)
+    const issues=await js(`(()=>{
+     const errors=[]
+     if(!document.querySelector('main h1'))errors.push('no heading')
+     if(document.documentElement.scrollWidth>innerWidth)errors.push('overflow')
+     if(/undefined|\\[object Object\\]/.test(document.body.innerText))errors.push('bad text')
+     if([...document.images].some(x=>x.complete&&!x.naturalWidth))errors.push('image')
+     if(!document.querySelector('footer .lighthouse')||!getComputedStyle(document.querySelector('main')).backgroundImage.includes('gradient'))errors.push('missing footer scene')
+     if(document.querySelector('footer').offsetHeight>Math.max(142,innerWidth*.131))errors.push('tall footer')
+     if(!document.querySelector('footer [title=Zalo][aria-disabled=true]:not([href])'))errors.push('Zalo should be blank')
+     if(document.querySelector('footer .footGrid').scrollWidth>document.documentElement.clientWidth)errors.push('footer overflow')
+     const over=[...document.querySelectorAll('main :is(h1,h2,h3,button,.wrap,.split),header a')].filter(x=>x.getBoundingClientRect().right>innerWidth+2)
+     if(over.length)errors.push('clip '+over[0].outerHTML.slice(0,65))
+     if(english){
+      const text=document.querySelector('main').innerText.split('\\n').filter(x=>/[ạ-ỹđăươ]/i.test(x)&&!/Lương Yên|Trần Duy|Nguyễn|Phùng|Đặng|Thanh Hoài|Tết|Lê Thu|phở/.test(x))
+      if(text.length)errors.push('locale '+text[0].slice(0,55))
+     }
+     return errors
+    })()`)
+    if(issues.length)failures.push({width,lang,route,issues})
+    if(route==='home'&&lang==='vi')await shot('home-'+width,width,width>700?.61:1)
+    if((width===1440&&lang==='vi')||(width===390&&lang==='en')){
+     const target={home:'news','co-so':'syllabus','tuyen-sinh':'fees','ho-tro':'calendar'}[route]
+     await go(target)
+     await shot(target+'-'+lang,width,width>700?.62:1)
+    }
+  }
+ }
+ console.log(width,'checked',JSON.stringify(failures.filter(f=>f.width===width)))
+}
+await go('home')
+const assertions=[]
+async function check(label,code){
+ const ok=await js(code)
+ assertions.push([label,!!ok])
+ if(!ok)failures.push(label)
+}
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:940,deviceScaleFactor:1,mobile:false})
+await go('home')
+await check('Language preference', "english && localStorage.getItem('columbus-language')==='en'")
+await js("$('#language').click()")
+await check('All class activities translated', "classes.every(c=>c.rows.every(r=>activities[r[1]]?.length===3))")
+await check('Staff and partners', "all('.roster dt').length===7&&all('#trust .marquee div:first-child img').length===8&&!$('#partners')")
+await check('All four header destinations', "all('.navitem>a').map(x=>x.hash).join(',')==='#home,#co-so,#tuyen-sinh,#ho-tro'")
+await check('Six stops match class order', "all('.landing').length===classes.length&&all('.landing').every((el,i)=>el.textContent.includes(classes[i].name)&&el.textContent.includes(classes[i].age))")
+for(let i=0;i<6;i++){
+ await js("all('.landing')["+i+"].click()")
+ await wait(100)
+ await check('River timetable '+i, "state.room==="+i+"&&location.hash==='#day'&&$('#dayBody h3').textContent.includes(classes["+i+"].name)&&all('[data-room]')["+i+"].getAttribute('aria-pressed')==='true'")
+}
+await js("$('#why details:not([open]) summary').click()")
+await check('River joins after accordion expansion',`(()=>{
+ const parts=all('.valley,.bank,.turnArt,.mouth')
+ return parts.length===15&&parts.slice(1).every((el,i)=>Math.abs(el.getBoundingClientRect().top-parts[i].getBoundingClientRect().bottom)<4)
+})()`)
+await js("all('[data-room]')[0].click()")
+await go('home')
+
+
+await check('Single strip with bilingual captions', "all('.marquee').length===1&&all('.marquee>div:first-child figcaption').every(x=>x.textContent.trim())&&$('#home').nextElementSibling.id==='trust'")
+await go('partners')
+await check('Former partner link resolves to accreditation', "resolveRoute().key==='trust'&&Math.abs($('#trust').getBoundingClientRect().top-$('header').offsetHeight)<40")
+await go('home')
+for(const width of [1440,390]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height:width===1440?940:842,deviceScaleFactor:1,mobile:false})
+ await wait(150)
+ await js('scrollTo(0,0)')
+ await wait(80)
+ const position=()=>js("(()=>{const r=$('.boat').getBoundingClientRect();return [r.x+r.width/2,r.y+scrollY+r.height*157/180,r.width]})()")
+ const first=await position()
+ await js('scrollTo(0,180)')
+ await wait(100)
+ const second=await position()
+ await check('Boat moves downstream '+width, String(second[0]>first[0]&&second[1]>first[1]))
+ await js("$('#pause').click();scrollTo(0,315)")
+ await wait(100)
+ const paused=await position()
+ await check('Boat pause holds position '+width, String(Math.hypot(paused[0]-second[0],paused[1]-second[1])<1))
+ await js("$('#pause').click();scrollTo(0,0)")
+ await wait(100)
+ const start=await position()
+ await check('Boat reverses '+width, String(Math.hypot(start[0]-first[0],start[1]-first[1])<1))
+ await js("scrollTo(0,$('.bend1').getBoundingClientRect().top+$('.bend1').offsetHeight*.5-innerHeight*.55)")
+ await shot('voyage-'+width,width,width===1440?.68:1)
+ const bend=await position()
+ await check('Over first crossing '+width, String(bend[0]>width*.25&&bend[0]<width*.75))
+ await js("scrollTo(0,document.documentElement.scrollHeight)")
+ await shot('arrival-'+width,width,width===1440?.62:1)
+ const end=await position()
+ const harbour=await js("(()=>{const m=$('.mouth').getBoundingClientRect();return [m.width,scrollY+m.bottom,$('.signature').getBoundingClientRect().left,$('.footGrid').getBoundingClientRect().top+scrollY]})()")
+ await check('Boat arrives in open water '+width, String(end[0]>harbour[0]*.08&&end[0]<harbour[0]*.13&&Math.abs(end[1]-harbour[1])<7))
+ await check('Boat clears wordmark and contact controls '+width,String(end[0]+end[2]/2<harbour[2]&&end[1]+end[2]*.15<harbour[3]))
+ await js("scrollTo(0,0)")
+}
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:940,deviceScaleFactor:1,mobile:false})
+await go('trust')
+await shot('credentials',1440,.65)
+await go('day')
+await js("all('button[data-room]')[3].click()")
+await check('Timetable', "state.room===3&&all('.timeline li').length===classes[3].rows.length")
+await shot('day',1440,.57)
+await check('Photo changes at every step', "classes.every(c=>c.rows.every(([,task],i)=>dayScenes[activities[task][2]]&&dayPhotos[activityScene(task)[0]]&&(!i||activityScene(task)[0]!==activityScene(c.rows[i-1][1])[0])))")
+for(const width of [375,1440]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height:width===375?812:940,deviceScaleFactor:1,mobile:false})
+ await wait(170)
+ for(const [label,fraction] of [['start',0],['mid',.46],['last',1],['release',1.15],['reverse',.26]]){
+  await js("scrollBy(0,$('.dayTrack').getBoundingClientRect().top-$('header').offsetHeight+parseFloat($('.dayTrack').style.getPropertyValue('--day-scroll'))*"+fraction+")")
+  await wait(140)
+  await check('Timetable '+width+' '+label,`(()=>{
+   const top=$('.dayStage').getBoundingClientRect().top-$('header').offsetHeight
+   const row=$('.timeline [aria-current]'),view=$('.dayWindow').getBoundingClientRect()
+   const block=row.getBoundingClientRect()
+   return (${fraction}>1?top<-50:Math.abs(top)<2)&&all('.timeline [aria-current]').length===1
+    &&all('.timeline li').indexOf(row)===Math.round(Math.min(1,${fraction})*(classes[state.room].rows.length-1))
+    &&block.top>=view.top-2&&block.bottom<=view.bottom+2
+    &&$('.dayFrames [aria-hidden=false]').dataset.picture===row.dataset.scene
+  })()`)
+  if(label==='mid')await shot('timetable-'+width,width,width===375?1:.66)
+ }
+}
+await js("all('button[data-room]')[5].click()")
+await wait(130)
+await check('Class switch starts at arrival', "state.room===5&&!!$('.timeline li:first-child[aria-current]')")
+
+await js("$('#theme').click()")
+await go('home')
+await shot('night',1440,.62)
+await js("$('#theme').click();$('#pause').click()")
+await check('Pause', "getComputedStyle($('.sail')).animationPlayState==='paused'&&getComputedStyle($('.marquee div')).animationPlayState==='paused'")
+await js("$('#pause').click();$('.paper').click()")
+await wait(130)
+await check('Article opens',"!!$('#article')&&$('h1').textContent===posts[0].title")
+await go('chuong-trinh/1')
+await check('Legacy Cambridge link',"state.leaf===1 && !all('.spread')[1].hidden")
+await js("$('#book').focus();$('#book').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
+await check('Book arrow key',"state.leaf===2&&!all('.spread')[2].hidden")
+await js("$('[data-turn]').click()")
+await check('Previous page',"state.leaf===1")
+await js("$('#language').click()")
+await check('Locale preserves book and route',"english && state.leaf===1&&location.hash==='#chuong-trinh/1'&&$('#bookCount').textContent==='2 / 5'")
+await check('Printable syllabus link', "!!document.querySelector('a[href=\"syllabus-en.html\"]')")
+await go('co-so/1')
+await js("all('[data-zone]')[1].click();all('[data-meal]')[2].click();all('[data-age]')[2].click()")
+await check('Second campus, library and menu',"state.campus===1&&$('#roomInfo').textContent.includes('Library')&&$('#mealList').textContent.includes('Shrimp')&&state.age===2")
+await shot('facilities',1440,.58)
+await go('tuyen-sinh')
+await check('Fee sources',"all('#fees table').length===7&&$('#fees').textContent.includes('156.000.000')&&$('#registration').textContent.includes('non-refundable')")
+await check('Admissions conditions', "all('#registration details li').length===6")
+await go('calendar')
+await js("$('#enquiry').requestSubmit()")
+await check('Trial needs date',"$('#chosen').hasAttribute('aria-invalid')")
+await js("state.month=7;$('#month').innerHTML=monthView()")
+await check('School holiday disabled', "document.querySelector('[data-date=\"2027-01-01\"]').disabled")
+await js("all('[data-month]')[1].click()")
+await check('Navigate calendar',"state.month===8")
+await js("all('[data-month]')[0].click();$('[data-date]:enabled').click()")
+await check('Pick date', "state.date.startsWith('2027-01')&&$('#chosen').textContent.includes('January')")
+await js("$('#enquiry').elements.parent.value='Test';$('#enquiry').elements.phone.value='123';$('#enquiry').requestSubmit()")
+await check('Reject invalid phone',"$('#enquiry').elements.phone.getAttribute('aria-invalid')==='true'")
+await js("$('#language').click()")
+await check('Form survives locale change',"!english&&$('#enquiry').elements.parent.value==='Test'&&$('#enquiry').elements.phone.value==='123'&&state.date.startsWith('2027')")
+await js("window.savedDraft='';openDraft=uri=>{window.savedDraft=uri};$('#enquiry').elements.phone.value='0900000000';$('#enquiry').requestSubmit()")
+await check('Email handoff intercepted locally', "window.savedDraft.startsWith('mailto:'+school.email)&&decodeURIComponent(window.savedDraft).includes('Test')&&$('#feedback').textContent.includes('gửi thư')")
+await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+await go('syllabus')
+await check('Reduced book',"all('.spread').every(x=>x.offsetHeight>0)&&getComputedStyle($('.bookTools')).display==='none'")
+await go('home')
+await check('Reduced boat and sponsors',"getComputedStyle($('.sail')).animationName==='none'&&getComputedStyle($('.marquee div')).animationName==='none'")
+await send('Emulation.setDeviceMetricsOverride',{width:375,height:842,deviceScaleFactor:1,mobile:false})
+await check('Mobile river is connected', "Math.abs($('.valley').getBoundingClientRect().bottom-$('.bank').getBoundingClientRect().top)<4")
+await js("scrollTo(0,document.body.scrollHeight)")
+await shot('river-footer',375,1)
+await js("scrollTo(0,0)")
+await js("$('#menu').click();all('[data-toggle]')[1].click()")
+await shot('menu',375,1)
+await check('Mobile dropdown',"!!$('#links.open')&&!$('#sub1').hidden")
+await js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")
+await check('Escape and focus return',"!$('#links.open')&&document.activeElement===$('#menu')")
+await go('syllabus')
+await check('Mobile linear book',"all('.spread').every(x=>x.offsetHeight>0)")
+// Verify the shared shore on a route without a river and exercise both panels.
+await go('ho-tro')
+await js('scrollTo(0,document.documentElement.scrollHeight)')
+await check('Support sky blends into the shared shore', "getComputedStyle($('#jobs')).backgroundImage.includes('gradient')&&!!$('.lighthouse')&&!$('.boat')")
+await js("$('.channels details:last-child summary').click()")
+await check('Two campus phone numbers', "all('.channels details[open] a').length===2&&all('.channels details[open] a').every((a,i)=>a.protocol==='tel:'&&a.href.endsWith(campuses[i][2].replaceAll(' ','')))")
+await js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")
+await check('Phone menu Escape and focus', "!$('.channels details[open]')&&document.activeElement===$('.channels details:last-child summary')")
+await go('bai-viet/0')
+await check('Article shore and home link', "!!$('#article')&&!!$('.lighthouse')&&$('.signature').hash==='#home'&&!$('.boat')")
+await js("$('.signature').click()")
+await wait(120)
+await check('Signature returns home', "location.hash==='#home'&&!!$('.boat')")
+await js("scrollTo(0,document.documentElement.scrollHeight);$('.locations summary').click()")
+await check('Compact campus and email links', "all('.locations[open] a').length===5&&$('.locations .schoolEmail').href==='mailto:'+email&&all('.locations .campusInfo a:last-child').every(a=>a.hostname==='www.google.com'&&a.href.includes('/maps/'))")
+await check('Compact panel in viewport', "(()=>{const r=$('.locations .contactPanel').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=$('header').offsetHeight&&r.bottom<=innerHeight})()")
+await js("$('.locations .schoolEmail').focus();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")
+await check('Compact menu Escape and focus', "!$('.locations').open&&document.activeElement===$('.locations summary')")
+await js("$('.locations summary').click();document.body.click()")
+await check('Compact menu outside click', "!$('.locations').open")
+await js('scrollTo(0,0)')
+
+for(const [key,ids] of Object.entries(await js('legacy'))){
+ for(const [index,id] of ids.entries()){
+  await go(key+'/'+index)
+  await check(key+'/'+index,"!!document.getElementById('"+id+"')")
+ }
+}
+for(const lang of ['en','vi']){
+ await send('Page.navigate',{url:pathToFileURL(resolve('dist/syllabus-'+lang+'.html')).href})
+ await wait(320)
+ await check('Curriculum footer '+lang, "document.documentElement.lang==='"+lang+"'&&!!document.querySelector('footer .lighthouse')&&document.querySelector('footer .signature').getAttribute('href')==='index.html#home'&&document.documentElement.scrollWidth<=innerWidth")
+ await send('Emulation.setEmulatedMedia',{media:'print'})
+ await check('Clean curriculum print '+lang, "getComputedStyle(document.querySelector('footer')).display==='none'&&getComputedStyle(document.querySelector('main')).backgroundImage==='none'")
+ await send('Emulation.setEmulatedMedia',{media:'screen'})
+}
+
+console.log('Checks',assertions.length,failures)
+fs.writeFileSync('evidence/results.json',JSON.stringify({assertions,failures},null,2))
+if(failures.length)process.exitCode=1
+
+ws.close()
+}finally{browser.kill();browser.unref()}
