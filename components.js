@@ -116,17 +116,24 @@ function day(){
 }
 
 
-function team(){
- const intro=tr(about[4].lead,'Vietnamese and international teachers work together at Columbus. The school selects staff carefully and supports continuing professional development.')
- const placeholder=staff.some(person=>!person.portrait)
- return section('team',`<div class="teamIntro">${heading('team')}<p>${intro}</p></div>
- <dl class="roster">${map(staff,(person,i)=>`<div class="teacher">
+function teamDirectory(){
+ const people=teachersForCampus(state.campus)
+ return `<dl class="roster">${map(people,person=>`<div class="teacher">
   <dt><span class="portrait"><img src="assets/${person.portrait||person.slotId+'.svg'}" alt="" width="300" height="300" loading="lazy"></span>
    <span class="teacherName">${person.title}</span></dt>
-  <dd>${tr(person.role,en.roles[i])}</dd>
- </div>`)}</dl>
- ${placeholder?`<p class="teamNote">${tr('Chân dung thầy cô chỉ mang tính minh họa.','Illustrations are shown in place of staff photos.')}</p>`:''}`)
+  <dd>${tr(person.role,en.roles[staff.indexOf(person)])}</dd>
+ </div>`)}</dl>`
 }
+function team(){
+ return section('team',`<div class="teamIntro">
+  ${heading('team')}
+  <div class="teamCampus" role="radiogroup" aria-label="${tr('Chọn cơ sở','Select campus')}">
+   ${map(campuses,([name],i)=>`<label><input type="radio" name="teamCampus" value="${i}" aria-controls="teamDirectory" ${state.campus===i?'checked':''}><span>${name}</span></label>`)}
+  </div>
+ </div>
+ <div id="teamDirectory" aria-live="polite" aria-atomic="true">${teamDirectory()}</div>`)
+}
+
 function article(i){
  const item=posts[i], [title,category,desc,body]=en.articles[i]
  return english?{title,meta:item.meta.split(' · ')[0]+' · '+category,desc,body:[body]}:item

@@ -98,43 +98,50 @@ const school = {
               "title": "Nguyễn Thị Vân Anh",
               "role": "Hiệu trưởng",
               "photo": true,
-              "slotId": "team-vananh"
+              "slotId": "team-vananh",
+              "campusId": 0
             },
             {
               "title": "Nguyễn Ngọc Minh Hải",
               "role": "Hiệu phó",
               "photo": true,
-              "slotId": "team-minhhai"
+              "slotId": "team-minhhai",
+              "campusId": 1
             },
             {
               "title": "Lê Thu Hà",
               "role": "Tổ trưởng chuyên môn Tiếng Việt",
               "photo": true,
-              "slotId": "team-thuha"
+              "slotId": "team-thuha",
+              "campusId": 0
             },
             {
               "title": "Phùng Thị Lâm Bằng",
               "role": "Giáo viên chủ nhiệm",
               "photo": true,
-              "slotId": "team-lambang"
+              "slotId": "team-lambang",
+              "campusId": 0
             },
             {
               "title": "Đặng Kim Liên",
               "role": "Tổ trưởng chuyên môn Tiếng Anh",
               "photo": true,
-              "slotId": "team-kimlien"
+              "slotId": "team-kimlien",
+              "campusId": 1
             },
             {
               "title": "Zino",
               "role": "Giáo viên Tiếng Anh",
               "photo": true,
-              "slotId": "team-zino"
+              "slotId": "team-zino",
+              "campusId": 0
             },
             {
               "title": "Nguyễn Thanh Hoài",
               "role": "Giáo viên Mầm non",
               "photo": true,
-              "slotId": "team-thanhhoai"
+              "slotId": "team-thanhhoai",
+              "campusId": 1
             }
           ]
         }

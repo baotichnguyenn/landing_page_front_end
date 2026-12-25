@@ -38,11 +38,17 @@ Anything included in the site scripts is public even if a view hides it. Keep pr
 3. The scene key selects a photo and icon in `dayScenes`. The arrival pair `["banner3","le-tan"]` loads `assets/hero-banner3.webp` and `assets/le-tan.png`. The care illustration uses `care.jpg`. Describe new photos in `dayPhotos` and update the build allowlist. Choose different images for consecutive blocks. The current photos illustrate school life and are reused across classes.
 4. Rebuild and check `#day` plus the river destination for the class. Keep the order of the six classes aligned with the river stops.
 
+## Assign teachers to campuses
+
+The switch below the teaching team heading at `#team` filters the staff portraits. Its selection also carries into the campus explorer and enquiry form. The current four-person Sun Ancora and three-person D’Capitale groups are provisional demo assignments. Confirm these with the school before public use.
+
+To move a teacher, update `campusId` on their record in `school.js` under `gioi-thieu`, tab 4. Use `0` for Sun Ancora or `1` for D’Capitale, following the order in `school.campuses`. Keep records in the same order so the English roles remain aligned. Rebuild and check both options in both languages.
+
 ## Replace a teaching team illustration
 
 The seven illustrated portraits are fictional stand-ins. For each approved staff photo, save a square, web-optimized image in `assets/`, for example `assets/team-vananh.webp`. Keep the face near the upper centre. The build accepts lowercase filenames starting with `team-` and ending in WebP, JPG, JPEG, PNG or SVG.
 
-Find the teacher's `slotId` in `school.js` under `gioi-thieu`, tab 4. Add a `portrait` property to that record with the filename alone, for example `portrait: "team-vananh.webp"`. Keep the slot ID unchanged. Without this property, the portrait defaults to the matching `assets/<slotId>.svg` illustration. The illustration notice disappears once all records have a photo. Keep the role translation in `english.js` at the same index as the Vietnamese record.
+Find the teacher's `slotId` in `school.js` under `gioi-thieu`, tab 4. Add a `portrait` property to that record with the filename alone, for example `portrait: "team-vananh.webp"`. Keep the slot ID unchanged. Without this property, the portrait defaults to the matching `assets/<slotId>.svg` illustration. Keep the role translation in `english.js` at the same index as the Vietnamese record.
 
 Run `node build.mjs` and check `dist/index.html#team` in both languages. Commit the new photo and the changed catalogue together.
 

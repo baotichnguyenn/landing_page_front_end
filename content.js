@@ -2,6 +2,10 @@
 const [about, courses, admissions, sites, care, press, contacts] = school.PAGES.map(p => p.tabs)
 const { campuses, email, JOURNEY: stages } = school
 const staff = about[4].blocks
+// Demo allocations in the school catalogue use the same order as campuses.
+function teachersForCampus(index){
+ return staff.filter(person=>person.campusId===index)
+}
 const partners = about[3].blocks
 const credentials = about[2].blocks
 // These describe the organisations. Only the two supplied credentials describe accreditation.

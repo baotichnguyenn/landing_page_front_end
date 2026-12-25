@@ -211,6 +211,11 @@ document.addEventListener('keydown',e=>{
    turn(state.leaf+(e.key==='ArrowRight'?1:-1))
  }
 })
+document.addEventListener('change',event=>{
+ if(event.target.name!=='teamCampus')return
+ state.campus=Number(event.target.value)
+ $('#teamDirectory').innerHTML=teamDirectory()
+})
 document.addEventListener('input',e=>{
  if(!e.target.closest('#enquiry'))return
  clearError()
