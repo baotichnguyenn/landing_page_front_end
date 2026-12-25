@@ -35,7 +35,7 @@ function eventList(){
  })+'</dl>',i===Math.floor(initialMonth/3)))
 }
 function calendar(){
- return section('calendar',`<div class="split"><div>${heading('calendar')}<p>2026 – 2027</p>
+ return section('calendar',`<div class="split"><div>${pageHeading('calendar','📅')}<p>2026 – 2027</p>
  <p>${tr('Chọn ngày mong muốn. Ngày đã qua và ngày nghỉ của trường không thể chọn. Nhà trường sẽ kiểm tra lịch trước khi xác nhận.','Choose a preferred date. Past dates and published holidays are unavailable. The school checks availability before confirming.')}</p>
  <div class="planner"><div id="month">${monthView()}</div>
  <div class="legend">${map(Object.keys(marks),key=>'<span class="'+key+'">'+pair(marks[key])+'</span>')}</div></div>
@@ -116,7 +116,7 @@ function parentInfo(){
 }
 function support(){
  const jobs=contacts[1].jobs
- return pageCover(3,'lien-he',link('calendar',tr('Chọn ngày học thử','Choose a trial date'),'primary')+link('contact',tr('Liên hệ','Contact')))+calendar()+booking()+parentInfo()+
+ return calendar()+booking()+parentInfo()+
  section('contact',`${heading('contact')}<p>${tr('Liên hệ hợp tác hoặc phản ánh với nhà trường qua','For partnerships or concerns, contact')} <a href="mailto:${email}">${email}</a></p>
  <div class="split"><div>${contact(0)}</div><div>${contact(1)}</div></div>${link('safety',tr('Quy trình tiếp nhận phản ánh','Parent feedback policy'))}`)+
  section('jobs',`${heading('jobs')}${map(jobs,(j,i)=>{

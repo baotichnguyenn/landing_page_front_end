@@ -179,10 +179,7 @@ const riverSections=new Map(riverPlan.map(([id],i)=>{
 function homepage(){
  return hero()+map(riverPlan,([id,view,grade])=>view()+(grade?bend(grade,riverSections.get(id)):''))
 }
-function pageCover(i,image,action){
- const [id,...labels]=catalogue[i]
- return `<section id="${id}" class="cover wrap split"><div><h1>${pair(labels)}</h1>${action}</div>${photo(image)}</section>`
-}
+const pageHeading=(id,symbol)=>`<h1>${pair(titles[id])} <span aria-hidden="true">${symbol}</span></h1>`
 
 function facilityInfo(){
  const x=zones[state.zone]
@@ -193,7 +190,7 @@ function campusInfo(){
  return `${contact(state.campus)}<ul class="rooms">${map(rooms,r=>'<li>'+r+'</li>')}</ul>${requestLink(0,tr('Tham quan cơ sở','Visit this campus'),state.campus)}`
 }
 function campusSection(){
- return section('campuses',`${heading('campuses')}<div class="split">
+ return section('campuses',`${pageHeading('campuses','🧭')}<div class="split">
  <div><img class="care" src="assets/care.jpg" width="900" height="600" alt="${tr('Minh họa khu vui chơi, vệ sinh, ăn uống và y tế','Illustration of play, hygiene, dining and first aid spaces')}">
  <div class="explore">${map(zones,(x,i)=>`<button data-zone="${i}" aria-pressed="${i===state.zone}">${icon(x[4])}${pair(x)}</button>`)}</div>
  <div id="roomInfo" aria-live="polite">${facilityInfo()}</div></div>
@@ -251,7 +248,7 @@ function safety(){
  ${map(docs,(d,i)=>fold(tr(d.label,en.policies[i][0]),`<p>${tr(d.text,en.policies[i][1])}</p><a href="data:text/plain;charset=utf-8,${encodeURIComponent(d.text)}" download="Columbus-${i+1}-VI.txt">${tr('Tải văn bản','Download original in Vietnamese')}</a>`))}</div></div>`)
 }
 function facilities(){
- return pageCover(1,'co-so',link('campuses',tr('Khám phá hai cơ sở','Explore both campuses'),'primary'))+campusSection()+meals()+syllabus()+journey()+safety()+invitation()
+ return campusSection()+meals()+syllabus()+journey()+safety()+invitation()
 }
 function table(cols,rows){
  return `<div class="scroll" tabindex="0" role="region" aria-label="${cols[1]}"><table><thead><tr>${map(cols,c=>'<th scope="col">'+c+'</th>')}</tr></thead><tbody>${map(rows,r=>'<tr>'+map(r,(c,i)=>'<td data-heading="'+cols[i]+'">'+c+'</td>')+'</tr>')}</tbody></table></div>`
@@ -267,8 +264,7 @@ function feeTables(){
 }
 function registration(){
  const steps=english?en.steps:admissions[3].blocks[0].steps.map(x=>[x.lead,x.rest.replace(/^ — /,'')])
- return pageCover(2,'tuyen-sinh',requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))+link('fees',pair(titles.fees)))+
- section('registration',`<div class="split"><div>${heading('registration')}<p>${tr(admissions[3].blocks[1].text,'Children from 6 months to 6 years can join throughout the year when a class has space.')}</p>
+ return section('registration',`<div class="split"><div>${pageHeading('registration','✏️')}<p>${tr(admissions[3].blocks[1].text,'Children from 6 months to 6 years can join throughout the year when a class has space.')}</p>
  ${requestLink(1,tr('Đăng ký học thử','Request a trial day'))}${fold(tr('Quy chế tuyển sinh','Admissions conditions'),'<ul>'+map(admissions[3].blocks[1].steps,(x,i)=>'<li>'+tr(x.rest,conditions[i])+'</li>')+'</ul>')}</div>
  <ol class="steps">${map(steps,([label,body])=>`<li><h3>${label}</h3><p>${body}</p></li>`)}</ol></div>`,'tint')+
  section('fees',`${heading('fees')}<p>2026 – 2027 · VND</p><p>${tr(admissions[1].lead,'Tuition is shown by module and for the year. Check the additional charges and discount conditions with your campus.')}</p>${feeTables()}${requestLink(2)}`)+

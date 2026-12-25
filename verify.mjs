@@ -37,7 +37,9 @@ for(let width of [1440,375,390,768,1024,1920]){
     await go(route)
     const issues=await js(`(()=>{
      const errors=[]
-     if(!document.querySelector('main h1'))errors.push('no heading')
+     if(all('main h1').length!==1)errors.push('page heading')
+     const first={'co-so':'campuses','tuyen-sinh':'registration','ho-tro':'calendar'}[location.hash.slice(1)]
+     if(first&&!document.querySelector('main > #'+first+':first-child h1'))errors.push('page opening')
      if(document.documentElement.scrollWidth>innerWidth)errors.push('overflow')
      if(/undefined|\\[object Object\\]/.test(document.body.innerText))errors.push('bad text')
      if([...document.images].some(x=>x.complete&&!x.naturalWidth))errors.push('image')
@@ -66,6 +68,7 @@ for(let width of [1440,375,390,768,1024,1920]){
      return errors
     })()`)
     if(issues.length)failures.push({width,lang,route,issues})
+    if(route!=='home'&&lang==='en'&&[1440,375].includes(width))await shot(route+'-'+width,width,width>700?.56:1)
     if(route==='home'&&lang==='vi')await shot('home-'+width,width,width>700?.61:1)
     if((width===1440&&lang==='vi')||(width===390&&lang==='en')){
      const target={home:'news','co-so':'syllabus','tuyen-sinh':'fees','ho-tro':'calendar'}[route]

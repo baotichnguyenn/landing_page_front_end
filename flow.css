@@ -48,9 +48,28 @@ button.circle:enabled:hover,#theme:hover,[data-motion]:hover{background:var(--pa
 .tint:after{top:calc(100% - 1px);transform:rotate(180deg)}
 .split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:var(--gap)}
 .split>*{min-width:0}
-.cover{padding:clamp(36px,4.8vw,90px) 0 clamp(80px,9vw,156px)}
-.cover h1{font-size:clamp(44px,4.6vw,82px)}
-.cover .photo{aspect-ratio:1.45}
+/* Start each inner page directly with its main task. */
+#campuses{--accent:#91dfed}
+#registration{--accent:#ffda80}
+#calendar{--accent:#9fe3bd}
+main>.chapter:first-child:is(#campuses,#registration,#calendar){
+ padding-top:clamp(32px,4vw,68px);
+ background-image:radial-gradient(ellipse 66% 480px at 12% 0,color-mix(in srgb,var(--accent) 24%,transparent),transparent)
+}
+.chapter:first-child.tint:before{display:none}
+.chapter:first-child.tint:after{background-image:none}
+.chapter h1 span{
+ display:inline-grid;place-items:center;vertical-align:middle;
+ width:1.65em;aspect-ratio:1;font-size:.63em;background:var(--accent);
+ border-radius:54% 46% 56% 44%;transform:rotate(-9deg)
+}
+#calendar .split{align-items:start}
+.rooms li::marker{color:#2099b2}
+.rooms li:nth-child(3n+2)::marker{color:#ed9c25}
+.rooms li:nth-child(3n)::marker{color:#52ae84}
+.steps li:nth-child(3n+2):before{background:#a8e8ef}
+.steps li:nth-child(3n):before{background:#bdeacc}
+.calendarGrid b{color:var(--ink);background:color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;padding:5px 0}
 .photo{display:block;width:100%;height:auto;object-fit:cover;aspect-ratio:1.2;border-radius:46% 54% 41% 59% / 50% 44% 56% 50%}
 figure,dl,dd{margin:0}
 figcaption{margin-top:14px;color:var(--text)}
@@ -304,7 +323,7 @@ textarea{resize:vertical}
  .split{grid-template-columns:1fr}
 
 
- .photo,.cover .photo{aspect-ratio:1.8}
+ .photo{aspect-ratio:1.8}
  #registration .split>div{position:static}
  .paper p{font-size:14px}
  .board{gap:16px}
