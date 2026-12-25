@@ -117,9 +117,15 @@ function day(){
 
 
 function team(){
- return section('team',`<div class="split"><div>${heading('team')}<p>${tr(about[4].lead,'Vietnamese and international teachers work together at Columbus. The school selects staff carefully and supports continuing professional development.')}</p>
- ${photo('chuong-trinh',pair(album[3].slice(1)))}</div>
- <dl class="roster">${map(staff,(person,i)=>`<div><dt>${person.title}</dt><dd>${tr(person.role,en.roles[i])}</dd></div>`)}</dl></div>`,'tint')
+ const intro=tr(about[4].lead,'Vietnamese and international teachers work together at Columbus. The school selects staff carefully and supports continuing professional development.')
+ const placeholder=staff.some(person=>!person.portrait)
+ return section('team',`<div class="teamIntro">${heading('team')}<p>${intro}</p></div>
+ <dl class="roster">${map(staff,(person,i)=>`<div class="teacher">
+  <dt><span class="portrait"><img src="assets/${person.portrait||person.slotId+'.svg'}" alt="" width="300" height="300" loading="lazy"></span>
+   <span class="teacherName">${person.title}</span></dt>
+  <dd>${tr(person.role,en.roles[i])}</dd>
+ </div>`)}</dl>
+ ${placeholder?`<p class="teamNote">${tr('Chân dung thầy cô chỉ mang tính minh họa.','Illustrations are shown in place of staff photos.')}</p>`:''}`)
 }
 function article(i){
  const item=posts[i], [title,category,desc,body]=en.articles[i]

@@ -79,7 +79,74 @@ main details p{margin-top:0}
 .steps{list-style:none;padding:0;position:relative}
 .steps li:not(:last-child):after{content:"";border-left:2px dashed #79b3cf;position:absolute;left:29px;top:50%;height:100%;z-index:-1}
 
-.roster>div,.events>div{border-bottom:1px solid var(--linecolor);padding:18px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.events>div{border-bottom:1px solid var(--linecolor);padding:18px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* Portraits sit above the frosted surface so faces and text stay sharp. */
+.teamIntro{text-align:center;margin:0 auto clamp(32px,3.4vw,60px);max-width:760px}
+.teamIntro h2{margin-bottom:16px}
+.teamIntro p{margin:0 auto;max-width:65ch;text-wrap:balance}
+.roster{
+ --spacing:clamp(16px,1.8vw,30px);--columns:4;--glass:#ffffff75;--rim:#ffffffed;
+ --pool:#a7e4f5;--sand:#ffe298;--leafshade:#c4e9c8;--blush:#ffc5ac;
+ display:flex;flex-wrap:wrap;justify-content:center;gap:var(--spacing);
+ position:relative;isolation:isolate
+}
+.night .roster{
+ --glass:#122b4b99;--rim:#c9eefa63;
+ --pool:#357a9d;--sand:#a77847;--leafshade:#347675;--blush:#a96162
+}
+.roster:before{
+ content:"";position:absolute;inset:0 -3%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 27% 49% at 26% 50%,var(--pool),transparent 100%),
+ radial-gradient(ellipse 25% 45% at 74% 54%,var(--sand),transparent 100%);
+ opacity:.76
+}
+.teacher{
+ --tint:var(--pool);--radius:clamp(20px,2vw,34px);--inset:clamp(12px,1.35vw,24px);
+ flex:0 0 calc((100% + var(--spacing)) / var(--columns) - var(--spacing));
+ min-width:0;border-radius:var(--radius);border:1px solid var(--rim);
+ background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.16);backdrop-filter:blur(18px) saturate(1.16);
+ box-shadow:inset 0 1px 4px #ffffff80,0 7px 24px #1439650d,0 1px 3px #14396515;
+ overflow:hidden
+}
+.teacher:nth-child(2),.teacher:nth-child(7){--tint:var(--sand)}
+.teacher:nth-child(3),.teacher:nth-child(6){--tint:var(--blush)}
+.teacher:nth-child(4),.teacher:nth-child(5){--tint:var(--leafshade)}
+.portrait{
+ position:relative;display:block;aspect-ratio:1;margin:6px 6px 0;
+ border-radius:calc(var(--radius) - 6px);overflow:hidden;
+ background:radial-gradient(circle at 14% 18%,#ffffff6b,transparent 43%),
+ radial-gradient(circle at 85% 90%,#ffffff61,transparent 36%),var(--tint)
+}
+.portrait:before,.portrait:after{
+ content:"";position:absolute;width:43%;aspect-ratio:1;right:-12%;top:-12%;
+ border-radius:50%;box-shadow:inset 2px 2px 8px #ffffffa1;
+ background:#ffffff30
+}
+.teacher:nth-child(even) .portrait:before{left:-14%;top:6%}
+.teacher:nth-child(even) .portrait:after{left:auto;right:-5%;top:46%}
+.portrait:after{width:27%;left:-6%;top:55%}
+.portrait img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+.teacherName{display:block;padding:16px var(--inset) 0;font-size:clamp(16px,1.28vw,21px);line-height:1.34;text-wrap:balance}
+.teacher dd{padding:5px var(--inset) 20px;line-height:1.5;font-size:clamp(14px,1.05vw,17px);text-wrap:pretty}
+.teamNote{font-size:14px;text-align:center;margin:24px 0 0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .portrait img{transition:transform .4s var(--ease);transform-origin:center bottom}
+ .teacher:hover .portrait img{transform:scale(1.035)}
+}
+@media(max-width:980px){.roster{--columns:3}}
+@media(max-width:710px){.roster{--columns:2}}
+@media(max-width:560px){
+ .roster{--spacing:12px}
+ .teacher{--inset:10px}
+ .portrait{margin:4px 4px 0}
+ .teacherName{padding-top:11px;font-size:15px}
+ .teacher dd{padding-bottom:14px;font-size:13px}
+ .teamIntro p{font-size:15px}
+}
+@media(min-width:360px) and (max-width:475px){.teacherName{min-height:calc(11px + 2.68em)}}
+@media(max-width:359px){.roster{--columns:1;max-width:240px;margin-inline:auto}}
+
+
 dt{font-weight:600}
 dd{color:var(--text)}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;background:#edf6f4;border:10px solid #b18a5d;border-radius:24px;padding:54px 4%;margin:40px 0 26px;box-shadow:inset 0 4px 8px #25467612;color:#12203a}
@@ -181,7 +248,6 @@ textarea{resize:vertical}
  .board{gap:16px}
  .paper h3{font-size:18px}
  .paper{padding:36px 16px 18px}
- .roster>div{padding:14px 0}
 }
 @media(max-width:760px),(prefers-reduced-motion:reduce){
  .bookTools,.bookNav{display:none}
@@ -225,7 +291,6 @@ textarea{resize:vertical}
  #mealList{display:block}
 
  form{grid-template-columns:1fr}
- .roster>div{display:block}
 }
 @media(max-width:370px){
  .brand img{width:81px}

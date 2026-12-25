@@ -38,6 +38,14 @@ Anything included in the site scripts is public even if a view hides it. Keep pr
 3. The scene key selects a photo and icon in `dayScenes`. The arrival pair `["banner3","le-tan"]` loads `assets/hero-banner3.webp` and `assets/le-tan.png`. The care illustration uses `care.jpg`. Describe new photos in `dayPhotos` and update the build allowlist. Choose different images for consecutive blocks. The current photos illustrate school life and are reused across classes.
 4. Rebuild and check `#day` plus the river destination for the class. Keep the order of the six classes aligned with the river stops.
 
+## Replace a teaching team illustration
+
+The seven illustrated portraits are fictional stand-ins. For each approved staff photo, save a square, web-optimized image in `assets/`, for example `assets/team-vananh.webp`. Keep the face near the upper centre. The build accepts lowercase filenames starting with `team-` and ending in WebP, JPG, JPEG, PNG or SVG.
+
+Find the teacher's `slotId` in `school.js` under `gioi-thieu`, tab 4. Add a `portrait` property to that record with the filename alone, for example `portrait: "team-vananh.webp"`. Keep the slot ID unchanged. Without this property, the portrait defaults to the matching `assets/<slotId>.svg` illustration. The illustration notice disappears once all records have a photo. Keep the role translation in `english.js` at the same index as the Vietnamese record.
+
+Run `node build.mjs` and check `dist/index.html#team` in both languages. Commit the new photo and the changed catalogue together.
+
 ## Publish through Git and Vercel
 
 Use the repository root as the Vercel project root and `main` as the production branch. The checked-in configuration builds with `node build.mjs` and serves `dist`. For edits, create a branch, review the changes, commit the source and push the branch. Check the deployment URL in Vercel before merging to `main`.
