@@ -6,6 +6,31 @@ let english=false
 try{ english=localStorage.getItem('columbus-language')==='en' }catch{}
 const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,image:0,month:initialMonth,date:'',purpose:1,paused:preference.matches}
 const destinations=[homepage,facilities,registration,support]
+// Limit travel to the free space on either side of the desktop navigation.
+const navbar=$('header')
+let navTravel=0,lastShift=0
+function spreadNavigation(){
+ const shift=navTravel*Math.min(1,Math.max(0,scrollY/260))
+ if(shift===lastShift)return
+ lastShift=shift
+ navbar.style.setProperty('--nav-shift',shift.toFixed(1)+'px')
+}
+function measureNavigation(){
+ const links=$('#links')
+ if(!links)return
+ const style=getComputedStyle(links)
+ navTravel=style.display==='flex'?Math.min(parseFloat(style.marginLeft),parseFloat(style.marginRight))*.82:0
+ spreadNavigation()
+}
+const navObserver=new ResizeObserver(measureNavigation)
+function bindNavigation(){
+ navObserver.disconnect()
+ navObserver.observe(navbar)
+ navObserver.observe($('#links'))
+ measureNavigation()
+}
+window.addEventListener('scroll',spreadNavigation,{passive:true})
+
 function navigation(){
  return `<a class="brand" href="#home" aria-label="Columbus School"><img src="assets/logo.svg" alt="Columbus School" width="193" height="54"></a>
  <button id="menu" aria-expanded="false" aria-controls="links" aria-label="${tr('Trình đơn','Menu')}">☰</button>
@@ -128,6 +153,7 @@ function render(force=false){
  document.body.classList.toggle('riverside',alongRiver)
  if(changed){
   $('header').innerHTML=navigation()
+  bindNavigation()
   $('footer').innerHTML=footer(alongRiver)
   $('#main').innerHTML=post?`<article id="article" class="wrap">${link('news',tr('← Bảng tin','← News'))}<h1>${post.title}</h1><small>${post.meta}</small><p class="lead">${post.desc}</p>${map(post.body,x=>'<p>'+x+'</p>')}</article>`:destinations[page]()
   motion()

@@ -14,10 +14,14 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,s
 .night :focus-visible,footer :focus-visible{outline-color:#ffdb80}
 .skip:focus{z-index:20;padding:12px}
 header,.navitem,nav,.between,.choices,.bookTools,.primary,.channels{display:flex;align-items:center}
-header{position:sticky;top:0;height:var(--head);z-index:10;gap:clamp(12px,1.3vw,30px);padding-inline:var(--page-inset);font-size:clamp(14px,1.02vw,17px);background:var(--paper)}
+header{position:sticky;top:0;height:var(--head);z-index:10;gap:clamp(12px,1.3vw,30px);padding-inline:var(--page-inset);font-size:clamp(14px,1.02vw,17px);background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .brand img{width:clamp(141px,11vw,198px);height:auto;display:block}
 .night .brand img{content:url(assets/columbus-logo-horizontal-reversed.png)}
 nav{margin:auto;gap:1.3vw}
+@media(min-width:1261px) and (prefers-reduced-motion:no-preference){
+ nav .navitem:nth-child(-n+2){translate:calc(-1 * var(--nav-shift,0px)) 0}
+ nav .navitem:nth-child(n+3){translate:var(--nav-shift,0px) 0}
+}
 .navitem{position:relative}
 .navitem>a{padding:10px 0;text-decoration:none}
 .navitem>a[aria-current]{text-decoration:underline;text-underline-offset:9px;text-decoration-color:var(--sun);text-decoration-thickness:3px}
