@@ -111,17 +111,19 @@ function render(force=false){
  if(top)scrollTo(0,0)
  else target.scrollIntoView()
 }
-function setLocale(){
- const nearest=all('main>section,main>article').filter(el=>el.getBoundingClientRect().top<=innerHeight*.4).at(-1)
+function setLocale(fromFooter=false){
+ const nearest=fromFooter?$('#footLanguage'):all('main>section,main>article').filter(el=>el.getBoundingClientRect().top<=innerHeight*.4).at(-1)
  const offset=nearest?.getBoundingClientRect().top
  const data=$('#enquiry')?new FormData($('#enquiry')):null
+ const expanded=all('.footToggle').map(el=>el.getAttribute('aria-expanded'))
  const folds=all('main details').map(x=>x.open)
  english=!english
  try{localStorage.setItem('columbus-language',english?'en':'vi')}catch{}
  render(true)
  all('main details').forEach((x,i)=>x.open=!!folds[i])
  if(data)for(const [k,v] of data)$('#enquiry').elements[k].value=v
- $('#language').focus({preventScroll:true})
+ all('.footToggle').forEach((el,i)=>el.setAttribute('aria-expanded',expanded[i]))
+ $(fromFooter?'#footLanguage':'#language').focus({preventScroll:true})
  const replacement=nearest&&document.getElementById(nearest.id)
  if(replacement)scrollBy(0,replacement.getBoundingClientRect().top-offset)
 }
@@ -153,7 +155,7 @@ document.addEventListener('click',event=>{
  }
  closeMenu()
  if(el.id==='theme')el.setAttribute('aria-pressed',document.body.classList.toggle('night'))
- if(el.id==='language')setLocale()
+ if(el.id==='language'||el.id==='footLanguage')setLocale(el.id==='footLanguage')
  if('motion' in d){state.paused=!state.paused;motion()}
  if('grade' in d){
   state.room=Number(d.grade)

@@ -4,29 +4,41 @@ const campusLinks = map(campuses,([name,,number])=>{
   const digits=number.replaceAll(' ','')
   return `<a href="tel:${digits}">${name} · ${number}</a>`
 })
+function footerColumn(id,label,body){
+ return `<div class="footColumn">
+  <h3><span>${label}</span><button class="footToggle" aria-controls="foot-${id}" aria-expanded="false">${label}</button></h3>
+  <div id="foot-${id}" class="footLinks">${body}</div>
+ </div>`
+}
 function footer(alongRiver=false,root=''){
- const mail=`<a class="schoolEmail" href="mailto:${email}">${email}</a>`
- const campusesInfo=inline=>map(campuses,(_,i)=>`<div class="campusInfo">${contact(i,inline)}</div>`)
+ const sections=map(footerGroups,([id,label,keys])=>footerColumn(id,pair(label),
+  map(keys,key=>`<a href="${root}#${key}">${pair(titles[key])}</a>`)))
+ const language=tr('English','Tiếng Việt')
+ const switcher=root?`<a href="syllabus-${english?'vi':'en'}.html#footerMeta">${language}</a>`:
+  `<button id="footLanguage" lang="${english?'vi':'en'}">${language}</button>`
  return `<div class="footContent">
  ${harbour(alongRiver)}
- <a class="signature" href="${root}#home" aria-label="Columbus School · ${tr("Trang chủ","Home")}"><span><img src="assets/crest.svg" alt=""></span>Columbus School</a>
  <div class="footGrid">
- ${mail}
- <div class="channels">
- <details class="locations" name="channels">
-  <summary>${tr('Liên hệ','Contact')}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10L8 5L13 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></summary>
-  <div class="contactPanel">${mail}${campusesInfo(false)}</div>
- </details>
- <a aria-label="${tr("Tìm Columbus School trên Facebook","Find Columbus School on Facebook")}" title="Facebook" href="https://www.facebook.com/search/pages/?q=Columbus%20School%20H%C3%A0%20N%E1%BB%99i">${channelIcon('M14 22V13H17L17.5 9.5H14V7.3Q14 5.6 15.8 5.6H18V2.3Q16.4 2 15 2Q10 2 10 7V9.5H7V13H10V22Z')}</a>
- <a aria-label="Gmail" title="Gmail" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}">${channelIcon('M2 5Q2 3 4 4L12 10L20 4Q22 3 22 5V20H18V10L12 14.5L6 10V20H2Z')}</a>
- <a title="Zalo" ${zaloUrl ? `href="${zaloUrl}"` : 'aria-disabled="true"'}>Zalo</a>
- <details name="channels"><summary aria-label="${tr("Điện thoại","Phone")}" title="${tr("Điện thoại","Phone")}">${channelIcon('M6 2L10 7L7.5 10Q9 14 14 16.5L17 14L22 18L20 22Q13 22 7 16T2 4Z')}</summary><div class="contactPanel">${campusLinks}</div></details>
+  <div class="footContact">
+   <h2>${tr('Liên hệ Columbus','Get in touch')}</h2>
+   <a class="schoolEmail" href="mailto:${email}">${email}</a>
+   <div class="channels">
+    <a aria-label="${tr("Tìm Columbus School trên Facebook","Find Columbus School on Facebook")}" title="Facebook" href="https://www.facebook.com/search/pages/?q=Columbus%20School%20H%C3%A0%20N%E1%BB%99i">${channelIcon('M14 22V13H17L17.5 9.5H14V7.3Q14 5.6 15.8 5.6H18V2.3Q16.4 2 15 2Q10 2 10 7V9.5H7V13H10V22Z')}</a>
+    <a aria-label="Gmail" title="Gmail" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}">${channelIcon('M2 5Q2 3 4 4L12 10L20 4Q22 3 22 5V20H18V10L12 14.5L6 10V20H2Z')}</a>
+    <a title="Zalo" ${zaloUrl ? `href="${zaloUrl}"` : 'aria-disabled="true"'}>Zalo</a>
+    <details name="channels"><summary aria-label="${tr("Điện thoại","Phone")}" title="${tr("Điện thoại","Phone")}">${channelIcon('M6 2L10 7L7.5 10Q9 14 14 16.5L17 14L22 18L20 22Q13 22 7 16T2 4Z')}</summary><div class="contactPanel">${campusLinks}</div></details>
+   </div>
+  </div>
+  ${sections}
+  ${footerColumn('campuses',tr('Cơ sở','Campuses'),map(campuses,(_,i)=>`<div class="campusInfo">${contact(i,true)}</div>`))}
+  <div id="footerMeta">
+   ${switcher}
+   <small>© ${new Date().getFullYear()} Columbus School</small>
+  </div>
  </div>
- ${campusesInfo(true)}
- </div>
+ <a class="signature" href="${root}#home" aria-label="Columbus School · ${tr("Trang chủ","Home")}"><span><img src="assets/crest.svg" alt=""></span>Columbus School</a>
  </div>${alongRiver?riverBoat:''}`
 }
-
 
 // Reusable controls use native buttons, links and disclosures.
 const tr=(vi,en)=>english?en:vi
@@ -48,12 +60,12 @@ function choices(key,items,selected){
 function requestLink(purpose,label=pair(purposes[purpose]),campus){
  return `<a class="primary" href="#${purpose===1?'calendar':'request'}" data-purpose="${purpose}" ${campus===undefined?'':'data-campus="'+campus+'"'}>${label}</a>`
 }
-function contact(i,inline=false){
+function contact(i,inFooter=false){
  const [name,address,number]=campuses[i]
- const title=`<h3>${name}</h3>`
+ const title=inFooter?`<h4>${name}</h4>`:`<h3>${name}</h3>`
  const location=`<p>${english?['03 Lương Yên, Hai Bà Trưng, Hanoi','Floors 1–2, C6 D’Capitale, 119 Trần Duy Hưng, Hanoi'][i]:address}</p>`
  const actions=`<a href="tel:${number.replaceAll(' ','')}">${number}</a> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Columbus School '+address)}">${tr('Bản đồ','Map')} ↗</a>`
- return inline?`<div class="campusLine">${title}${actions}</div>${location}`:title+location+actions
+ return title+location+actions
 }
 function invitation(){
  return section('visit',`<h2>${tr('Cùng con đến thăm Columbus','Come and visit Columbus')}</h2>${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))} ${link('contact',tr('Liên hệ với trường','Contact the school'))}`,'invite')

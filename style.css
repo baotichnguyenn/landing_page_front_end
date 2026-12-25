@@ -42,16 +42,15 @@ footer{color:#fffbf0;--berth:clamp(118px,10.6vw,195px);--waterline:clamp(14px,1.
 .riverside footer{--berth:clamp(136px,12.8vw,230px);--waterline:clamp(30px,2.55vw,48px)}
 .footContent{
  --tower:clamp(102px,10vw,175px);--beacon-x:87%;
- position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;
- min-height:var(--berth);padding-top:var(--waterline);
- background:linear-gradient(var(--sky-edge),var(--haze) var(--waterline))
+ position:relative;padding-top:var(--berth);background:var(--sea-deep)
 }
-.harbour{position:absolute;inset:calc(-1 * var(--sky-depth)) 0 0;overflow:hidden;pointer-events:none}
+.harbour{position:absolute;inset:calc(-1 * var(--sky-depth)) 0 auto;height:calc(var(--sky-depth) + var(--berth));overflow:hidden;pointer-events:none;
+ background:linear-gradient(transparent var(--sky-depth),var(--sky-edge) var(--sky-depth),var(--haze) calc(var(--sky-depth) + var(--waterline)),var(--sea-deep) 95%)}
 .headlands,.sea,.mouth,.lighthouse,.lightshaft{position:absolute;display:block}
 .headlands{width:100%;height:calc(var(--waterline) + var(--sky-depth));top:1px}
 .riverside .headlands{mask-image:linear-gradient(90deg,transparent 11%,#000 21%)}
 .sea{inset:calc(var(--waterline) + var(--sky-depth)) 0 0;background:linear-gradient(var(--sea-light),var(--sea-mid) 42%,var(--sea-deep) 90%)}
-.sea svg{width:100%;height:100%;display:block}
+.sea svg{width:100%;height:100%;display:block;mask-image:linear-gradient(#000 52%,transparent 100%)}
 .mouth{top:calc(var(--sky-depth) - 1px);width:100%;height:calc(var(--berth) * .51)}
 .lighthouse{
  height:var(--tower);left:var(--beacon-x);transform:translateX(-50%);
@@ -64,28 +63,38 @@ footer{color:#fffbf0;--berth:clamp(118px,10.6vw,195px);--waterline:clamp(14px,1.
  clip-path:polygon(0 36%,100% 0,100% 3%,0 100%);
  mask-image:linear-gradient(180deg,#000 38%,transparent 84%)
 }
-.signature{
- position:relative;align-self:center;justify-self:start;left:48%;transform:translateX(-50%);
- display:flex;align-items:center;gap:.32em;white-space:nowrap;text-decoration:none;
- font:400 clamp(38px,4.16vw,78px)/1.1 Lora,serif;letter-spacing:-.052em;
- color:#fffbea;opacity:.68;mask-image:linear-gradient(#000 15%,#0009 75%,#0002);
- transition:opacity .32s
-}
-.signature span{display:grid;place-items:center;background:#fffbea;border-radius:50%;width:1.05em;height:1.05em;flex:none}
-.signature img{width:56%}
-footer .signature:is(:hover,:focus-visible){opacity:1;color:#fffbea;mask:none}
+
+/* Keep the sea at the shoreline, with the directory on solid navy below. */
 .footGrid{
- position:relative;display:flex;justify-content:space-between;align-items:center;gap:1.4vw;
- padding:5px 4.5% clamp(12px,1.1vw,22px);line-height:1.5;font-size:clamp(13px,1vw,17px)
+ width:min(90%,1660px);margin:0 auto;padding:clamp(12px,1.6vw,32px) 0 clamp(36px,4.6vw,90px);
+ display:grid;grid-template-columns:1.75fr 1fr 1fr 1.3fr;grid-template-rows:1fr auto;
+ gap:24px clamp(22px,3.4vw,76px);font-size:clamp(14px,1.05vw,18px);line-height:1.55
 }
-.campusLine{display:flex;white-space:nowrap;align-items:baseline;column-gap:.65em;justify-content:start}
-.campusInfo h3{margin:0;color:#ffdb80;font-size:1.12em}
-.campusInfo p{color:#d5ecfb;margin:2px 0 0}
+.footContact{grid-area:1/1}
+.footContact h2{font:400 clamp(30px,3vw,54px)/1.15 Lora,serif;letter-spacing:-.045em;margin:0 0 20px}
+.schoolEmail{display:inline-block;overflow-wrap:anywhere;font-size:1.06em;margin-bottom:22px}
+.footColumn{grid-row:1/3;min-width:0}
+.footColumn h3{
+ font:600 1em/1.45 Be,sans-serif;color:#ffdb80;margin:.72em 0 1.12em;
+ text-transform:uppercase;letter-spacing:.065em
+}
+.footToggle{display:none}
+.footLinks>a{display:block;width:fit-content;padding:.51em 0;text-decoration:none;font-weight:400}
+.footLinks>a:is(:hover,:focus-visible){text-decoration:underline}
+.campusInfo{padding-top:.51em}
+.campusInfo+.campusInfo{margin-top:1em}
+.campusInfo h4{font-size:1em;margin:0}
+.campusInfo p{font-size:.95em;margin:.18em 0 .38em;color:#c5dcee}
+.campusInfo a{display:inline-block;font-size:.95em;text-underline-offset:4px}
+#footerMeta{grid-column:1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;color:#c5dcee;align-self:end}
+#footerMeta small{font-size:.86em}
+#footerMeta :is(a,button){font-size:.94em;line-height:44px;color:#fffbf0;text-decoration:underline;text-underline-offset:4px}
+#footerMeta :is(a,button):hover{color:#ffdb80}
 footer a:hover,footer summary:hover{color:#ffdb80}
 .channels{position:relative;display:flex;align-items:center;gap:8px;width:max-content}
 .channels details{border:none}
 .channels>a,.channels summary{
- display:grid;place-items:center;width:42px;height:42px;
+ display:grid;place-items:center;width:44px;height:44px;
  border:1px solid #c9eefa80;border-radius:50%;padding:0;list-style:none;font-size:13px
 }
 .channels summary::-webkit-details-marker{display:none}
@@ -101,38 +110,48 @@ footer a:hover,footer summary:hover{color:#ffdb80}
 .contactPanel>a{display:block;padding:10px;font-size:14px}
 .contactPanel a:hover{color:var(--ink)}
 .channels .contactPanel :focus-visible{outline-color:var(--ink)}
-.locations{display:none}
-.locations summary{display:flex;width:auto;border-radius:30px;padding:0 13px;gap:6px}
-.locations svg{width:14px}
-.locations[open] svg{rotate:180deg}
-.locations .contactPanel{width:min(336px,90vw);padding:18px 20px;font-size:14px}
-.locations .schoolEmail{padding:4px 0}
-.locations .campusInfo{display:block;margin-top:13px}
-.locations h3{color:var(--ink)}
-.locations p{color:var(--text);margin:4px 0}
-.locations .campusInfo a{display:inline-block;padding-block:5px}
-@media(min-width:1200px){
- .riverside .signature{font-size:clamp(49px,4.7vw,90px)}
+
+.signature{
+ display:flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;
+ font:400 10.1vw/1.07 Lora,serif;letter-spacing:-.058em;gap:.28em;
+ color:#fffbea;opacity:.6;mask-image:linear-gradient(#000,#000a 54%,#0001 100%);
+ transition:opacity .32s;padding-bottom:.04em
 }
-@media(max-width:1199px){
- .footGrid{justify-content:center;gap:5vw;padding:5px 0 12px}
- .footGrid>.campusInfo{display:none}
- .locations{display:block}
+.signature span{display:grid;place-items:center;background:#fffbea;border-radius:50%;width:1em;height:1em;flex:none}
+.signature img{width:56%}
+footer .signature:is(:hover,:focus-visible){opacity:1;color:#fffbea;mask:none;outline-offset:-5px}
+@media(max-width:1080px){
+ .footGrid{width:92%;grid-template-columns:1.52fr 1fr 1fr 1.22fr;column-gap:22px}
+ .footContact h2{font-size:2.9vw}
+ .channels{gap:6px}
+}
+@media(max-width:900px){
+ .footGrid{width:88%;grid-template-columns:1fr 1fr 1.23fr;grid-template-rows:auto;row-gap:24px}
+ .footContact{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .footContact h2{font-size:36px;margin-bottom:10px}
+ .schoolEmail{margin:0;justify-self:start}
+ .channels{grid-column:2;grid-row:1/3}
  .channels .contactPanel{left:auto;right:0}
- .signature{font-size:min(5.55vw,42px)}
+ .footColumn{grid-row:auto}
+ #footerMeta{grid-column:1/-1}
 }
-@media(max-width:630px){
- .footGrid>.schoolEmail{display:none}
- .channels{gap:clamp(5px,2.2vw,13px)}
- .channels>a,.channels summary{height:44px}
- .channels>a,.channels details:not(.locations) summary{width:44px}
- .channels .contactPanel{right:50%;transform:translateX(50%)}
- .signature{font-size:6.6vw;left:47.3%;gap:.26em}
+@media(max-width:680px){
  .footContent{--tower:clamp(80px,20vw,98px);--beacon-x:90%}
- .footGrid{padding-bottom:10px}
-}
-@media(max-width:350px){
- .locations summary{padding:0 8px}
- .channels{gap:4px}
+ .footGrid{display:block;width:88%;padding:6px 0 23px;font-size:15px}
+ .footContact{display:block;margin-bottom:26px}
+ .footContact h2{font-size:clamp(31px,8vw,40px)}
+ .channels{gap:10px;margin-top:19px}
+ .channels .contactPanel{left:0;right:auto}
+ .footColumn{border-bottom:1px solid #a6cbee59}
+ .footColumn h3{margin:0}
+ .footColumn h3 span{display:none}
+ .footToggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;letter-spacing:inherit;text-transform:inherit}
+ .footToggle:after{content:'+';font:400 24px/1 Be}
+ .footToggle[aria-expanded=true]:after{content:'−'}
+ .footColumn:has([aria-expanded=false]) .footLinks{display:none}
+ .footLinks{padding-bottom:15px}
+ .footLinks>a{padding:11px 0}
+ .campusInfo a{padding:8px 0}
+ #footerMeta{justify-content:center;margin-top:20px}
 }
 @media(prefers-reduced-motion:reduce){footer :is(a,summary){transition:none}}

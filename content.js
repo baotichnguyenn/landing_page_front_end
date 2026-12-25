@@ -29,6 +29,11 @@ const catalogue = [
  ['tuyen-sinh','Đăng ký và học phí','Registration and fees',['registration','fees','offers']],
  ['ho-tro','Hỗ trợ','Support',['calendar','request','parents','contact','jobs']]
 ]
+// Footer links reuse the route IDs and translations below.
+const footerGroups=[
+ ['explore',['Khám phá','Explore'],['about','day','syllabus','team','news']],
+ ['admissions',['Tuyển sinh','Admissions'],['registration','fees','offers','request','calendar']]
+]
 const titles={
  trust:['Chứng nhận và đối tác giáo dục','Accreditation and educational partnerships'],
  why:['Vì sao chọn Columbus?','Why choose Columbus?'],
