@@ -81,6 +81,43 @@ function metadata(title){
  $('meta[name="description"]').content=title+' · '+tr('Trường Mầm non Columbus School tại Hà Nội. Chương trình học, học phí và lịch học thử.','Columbus School in Hanoi. Explore preschool learning, tuition and trial days.')
  $('.skip').textContent=tr('Đến nội dung','Skip to content')
 }
+let rosterObserver
+function bindRoster(){
+ rosterObserver?.disconnect()
+ const view=$('#teamDirectory')
+ if(!view)return
+ const [prev,next]=all('[data-staff-step]')
+ const cards=view.querySelectorAll('.teacher')
+ function update(){
+  const end=view.scrollWidth-view.clientWidth
+  prev.hidden=next.hidden=end<=1
+  view.tabIndex=end>1?0:-1
+  prev.setAttribute('aria-disabled',view.scrollLeft<=1)
+  next.setAttribute('aria-disabled',view.scrollLeft>=end-1)
+ }
+ function move(step){
+  if(cards.length<2)return
+  const stride=cards[1].offsetLeft-cards[0].offsetLeft
+  view.scrollBy({left:step*stride,behavior:preference.matches?'instant':'smooth'})
+ }
+ for(const button of [prev,next]){
+  button.onclick=()=>{
+   if(button.getAttribute('aria-disabled')!=='true')move(Number(button.dataset.staffStep))
+  }
+ }
+ view.onkeydown=event=>{
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return
+  event.preventDefault()
+  move(event.key==='ArrowLeft'?-1:1)
+ }
+ view.onscroll=update
+ view.scrollLeft=0
+ rosterObserver=new ResizeObserver(update)
+ rosterObserver.observe(view)
+ if(cards.length)rosterObserver.observe(cards[0])
+ update()
+}
+
 function render(force=false){
  closeMenu()
  const {page,key,index}=resolveRoute()
@@ -94,6 +131,7 @@ function render(force=false){
   $('footer').innerHTML=footer(alongRiver)
   $('#main').innerHTML=post?`<article id="article" class="wrap">${link('news',tr('← Bảng tin','← News'))}<h1>${post.title}</h1><small>${post.meta}</small><p class="lead">${post.desc}</p>${map(post.body,x=>'<p>'+x+'</p>')}</article>`:destinations[page]()
   motion()
+  bindRoster()
   bindDay()
   bindRiver()
  }else if(page===1){
@@ -215,6 +253,7 @@ document.addEventListener('change',event=>{
  if(event.target.name!=='teamCampus')return
  state.campus=Number(event.target.value)
  $('#teamDirectory').innerHTML=teamDirectory()
+ bindRoster()
 })
 document.addEventListener('input',e=>{
  if(!e.target.closest('#enquiry'))return

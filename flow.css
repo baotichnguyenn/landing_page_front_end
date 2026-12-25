@@ -82,9 +82,22 @@ main details p{margin-top:0}
 .events>div{border-bottom:1px solid var(--linecolor);padding:18px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* Size the team against the stable viewport, allowing extra room for large text. */
 #team{min-height:50svh;display:flex;align-items:center;padding-block:1.25svh}
+#team .wrap{min-width:0}
+.teamTools{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.2vw,16px)}
+.teamTools .circle{margin:0;background:var(--panel);color:var(--ink)}
+.teamTools .circle[aria-disabled=false]:hover{background:var(--action);color:var(--on)}
+#teamDirectory{
+ overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+ scrollbar-width:none;padding-block:10px;margin-block:-10px
+}
+#teamDirectory::-webkit-scrollbar{display:none}
+#teamDirectory:focus-visible{border-radius:18px;outline-offset:2px}
+/* Auto margins centre short rosters without pushing the first card off screen. */
+.teacher:first-child{margin-left:auto}
+.teacher:last-child{margin-right:auto}
 .teamCampus{
  position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:334px;
- margin:0 auto;padding:4px;border:1px solid var(--linecolor);border-radius:40px;
+ flex:1;min-width:0;padding:4px;border:1px solid var(--linecolor);border-radius:40px;
  background:var(--panel);color:var(--ink);font-size:clamp(14px,1.12vw,16px)
 }
 .teamCampus:before{
@@ -109,7 +122,7 @@ main details p{margin-top:0}
 .roster{
  --spacing:clamp(12px,1.6vw,24px);--columns:4;--glass:#ffffff75;--rim:#ffffffed;
  --pool:#a7e4f5;--sand:#ffe298;--leafshade:#c4e9c8;--blush:#ffc5ac;
- display:flex;flex-wrap:wrap;justify-content:center;gap:var(--spacing);
+ display:flex;gap:var(--spacing);
  position:relative;isolation:isolate
 }
 .night .roster{
@@ -117,14 +130,14 @@ main details p{margin-top:0}
  --pool:#357a9d;--sand:#a77847;--leafshade:#347675;--blush:#a96162
 }
 .roster:before{
- content:"";position:absolute;inset:0 -3%;z-index:-1;pointer-events:none;
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(ellipse 27% 49% at 26% 50%,var(--pool),transparent 100%),
  radial-gradient(ellipse 25% 45% at 74% 54%,var(--sand),transparent 100%);
  opacity:.76
 }
 .teacher{
  --tint:var(--pool);--radius:clamp(18px,2.6svh,28px);--inset:clamp(10px,1.5svh,18px);
- max-width:clamp(190px,25svh,300px);
+ scroll-snap-align:start;max-width:clamp(190px,25svh,300px);
  flex:0 0 calc((100% + var(--spacing)) / var(--columns) - var(--spacing));
  min-width:0;border-radius:var(--radius);border:1px solid var(--rim);
  background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.16);backdrop-filter:blur(18px) saturate(1.16);
@@ -156,44 +169,44 @@ main details p{margin-top:0}
  .portrait img{transition:transform .4s var(--ease);transform-origin:center bottom}
  .teacher:hover .portrait img{transform:scale(1.035)}
 }
-/* Place the portrait beside the name when there is no room for four columns. */
-@media(max-width:950px), (max-height:560px){
- .teamIntro h2{font-size:clamp(24px,5.9vw,36px);line-height:1.12}
- .roster{--columns:2;--spacing:12px}
+@media(max-width:950px){
+ .teamIntro h2{font-size:clamp(21px,6.2vw,36px);line-height:1.12}
+ .roster{--columns:3;--spacing:12px}
+}
+@media(max-width:680px){
+ .teamIntro{margin-bottom:12px}
+ .teamIntro h2{margin-bottom:8px}
+ .teamCampus{font-size:clamp(12px,3.5vw,14px)}
+ .roster{--columns:2;--spacing:10px}
+ .teacher{--inset:8px}
+ .portrait{height:clamp(72px,calc(46svh - 208px),218px)}
+ .teacherName{font-size:14px;line-height:1.22}
+ .teacher dd{font-size:13px;line-height:1.25;padding-block:3px 10px}
+}
+@media(max-width:359px){
+ .teamTools .circle{min-width:36px;height:36px}
+ .teamTools{margin-inline:-4px}
+ .roster{--columns:1}
+ .teacher{max-width:none}
+}
+@media(max-height:560px){
+ #team{padding-block:4px}
+ .teamIntro{margin-bottom:7px}
+ .teamIntro h2{font-size:20px;margin-bottom:5px}
+ .teamCampus span{min-height:38px}
+ .roster{--columns:2;--spacing:10px}
  .teacher{
-  --thumb:clamp(60px,calc(17svh - 42px),116px);--radius:19px;
+  --thumb:clamp(36px,calc(27svh - 54px),96px);--radius:15px;
   max-width:380px;position:relative;display:flex;flex-direction:column;justify-content:center;
   min-height:calc(var(--thumb) + 12px);padding:6px 10px 6px calc(var(--thumb) + 17px)
  }
  .portrait{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:var(--thumb);height:var(--thumb);margin:0}
- .teacherName{font-size:15px;padding:0}
- .teacher dd{padding:3px 0 0;font-size:14px}
+ .teacherName{font-size:14px;line-height:1.15;padding:0}
+ .teacher dd{font-size:13px;line-height:1.2;padding:2px 0 0}
 }
-@media(max-width:680px) and (orientation:portrait){
- #team .wrap{align-self:stretch;margin-block:0;display:flex;flex-direction:column}
- #teamDirectory{margin-block:auto}
- .teamIntro{margin:0 0 12px}
- .teamIntro h2{margin-bottom:9px}
- .roster{--columns:1;--spacing:7px}
- .teacher{--thumb:clamp(40px,calc(11svh - 39px),78px);--radius:16px;padding-block:4px}
- .teacherName{font-size:14px;line-height:1.22}
- .teacher dd{font-size:13px;line-height:1.25;padding-top:2px}
-}
-
-/* Keep every name visible on small phones, even if larger text needs extra space. */
-@media(max-width:680px) and (max-height:760px), (max-height:560px){
- #team{padding-block:4px}
- .teamIntro{margin-bottom:7px}
- .teamIntro h2{font-size:clamp(20px,6.5vw,24px);margin-bottom:5px}
- .teamCampus span{min-height:38px}
- .roster{--spacing:5px}
- .teacher{--thumb:34px;--radius:15px;padding:3px 6px 3px 46px;min-height:46px}
- .teacherName{font-size:14px;line-height:1.15}
- .teacher dd{font-size:13px;line-height:1.2;padding-top:2px}
-}
-@media(max-height:560px) and (orientation:landscape){
- .teamIntro h2{font-size:20px}
- .teacher{--thumb:clamp(36px,calc(23svh - 54px),75px);min-height:calc(var(--thumb) + 10px);padding-left:calc(var(--thumb) + 14px)}
+@media(max-height:560px) and (max-width:660px){
+ .roster{--columns:1}
+ .teacher{max-width:none}
 }
 
 dt{font-weight:600}

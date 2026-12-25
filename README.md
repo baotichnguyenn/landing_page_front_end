@@ -42,6 +42,8 @@ Anything included in the site scripts is public even if a view hides it. Keep pr
 
 The switch below the teaching team heading at `#team` filters the staff portraits. Its selection also carries into the campus explorer and enquiry form. The current four-person Sun Ancora and three-person D’Capitale groups are provisional demo assignments. Confirm these with the school before public use.
 
+Staff stay in one row. When the portraits exceed the available width, visitors can swipe, use the arrow buttons or focus the row and press the left and right arrow keys. Switching campuses returns to the first teacher.
+
 To move a teacher, update `campusId` on their record in `school.js` under `gioi-thieu`, tab 4. Use `0` for Sun Ancora or `1` for D’Capitale, following the order in `school.campuses`. Keep records in the same order so the English roles remain aligned. Rebuild and check both options in both languages.
 
 ## Replace a teaching team illustration

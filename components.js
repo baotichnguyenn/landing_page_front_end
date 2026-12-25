@@ -125,13 +125,18 @@ function teamDirectory(){
  </div>`)}</dl>`
 }
 function team(){
+ const step=(direction,label)=>`<button type="button" class="circle" data-staff-step="${direction}" aria-controls="teamDirectory" aria-label="${label}" hidden>${direction<0?'←':'→'}</button>`
  return section('team',`<div class="teamIntro">
   ${heading('team')}
-  <div class="teamCampus" role="radiogroup" aria-label="${tr('Chọn cơ sở','Select campus')}">
-   ${map(campuses,([name],i)=>`<label><input type="radio" name="teamCampus" value="${i}" aria-controls="teamDirectory" ${state.campus===i?'checked':''}><span>${name}</span></label>`)}
+  <div class="teamTools">
+   ${step(-1,tr('Giáo viên trước','Previous teacher'))}
+   <div class="teamCampus" role="radiogroup" aria-label="${tr('Chọn cơ sở','Select campus')}">
+    ${map(campuses,([name],i)=>`<label><input type="radio" name="teamCampus" value="${i}" aria-controls="teamDirectory" ${state.campus===i?'checked':''}><span>${name}</span></label>`)}
+   </div>
+   ${step(1,tr('Giáo viên tiếp theo','Next teacher'))}
   </div>
  </div>
- <div id="teamDirectory" aria-live="polite" aria-atomic="true">${teamDirectory()}</div>`)
+ <div id="teamDirectory" role="region" aria-label="${tr('Danh sách giáo viên','Teaching staff')}" aria-live="polite" aria-atomic="true">${teamDirectory()}</div>`)
 }
 
 function article(i){
