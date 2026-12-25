@@ -1,5 +1,5 @@
 /* Layout, controls, chapter transitions */
-:root{--head:86px;--gutter:clamp(18px,6vw,116px);--gap:clamp(28px,6vw,108px);--ease:cubic-bezier(.2,.65,.3,1);--sun:#ffc229;scroll-padding-top:calc(var(--head) + 16px)}
+:root{--head:86px;--page-inset:3.7%;--gutter:clamp(18px,6vw,116px);--gap:clamp(28px,6vw,108px);--ease:cubic-bezier(.2,.65,.3,1);--sun:#ffc229;scroll-padding-top:calc(var(--head) + 16px)}
 [hidden]{display:none!important}
 body{--linecolor:#aec4d3}
 .night{color-scheme:dark}
@@ -14,7 +14,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,s
 .night :focus-visible,footer :focus-visible{outline-color:#ffdb80}
 .skip:focus{z-index:20;padding:12px}
 header,.navitem,nav,.between,.choices,.bookTools,.primary,.channels{display:flex;align-items:center}
-header{position:sticky;top:0;height:var(--head);z-index:10;gap:clamp(12px,1.3vw,30px);padding-inline:3.7%;font-size:clamp(14px,1.02vw,17px);background:var(--paper)}
+header{position:sticky;top:0;height:var(--head);z-index:10;gap:clamp(12px,1.3vw,30px);padding-inline:var(--page-inset);font-size:clamp(14px,1.02vw,17px);background:var(--paper)}
 .brand img{width:clamp(141px,11vw,198px);height:auto;display:block}
 .night .brand img{content:url(assets/columbus-logo-horizontal-reversed.png)}
 nav{margin:auto;gap:1.3vw}
@@ -194,8 +194,8 @@ textarea{resize:vertical}
 
 }
 @media(max-width:760px){
- :root{--head:68px}
- header{padding:0 3%;gap:6px}
+ :root{--head:68px;--page-inset:3%}
+ header{gap:6px}
  .brand img{width:clamp(92px,27vw,146px)}
  #menu,#theme{min-width:34px}
  #language{font-size:12px}
@@ -248,12 +248,16 @@ textarea{resize:vertical}
 
 /* One track, with a second visual copy to close the loop. */
 
-#trust h2{text-align:center;margin-bottom:32px;font-size:clamp(30px,3.1vw,48px)}
+#trust .wrap{right:auto;width:auto;margin-inline:var(--page-inset) 14%}
+#trust h2{text-align:left;font-weight:700;margin-bottom:24px;font-size:clamp(30px,3.1vw,48px)}
 
-.marquee{--cell:clamp(220px,20vw,300px);overflow:hidden;display:flex;background:white;color:#2e3a5c;border-radius:22px;padding-block:28px}
+.marquee{--cell:clamp(220px,20vw,300px);overflow:hidden;display:flex;color:var(--text);padding-block:22px}
 .marquee>div{display:flex;flex:none;animation:partnersFlow 42s linear infinite}
 .marquee figure{width:var(--cell);padding-inline:18px;text-align:center}
 .marquee img{display:block;width:100%;height:88px;padding:4px 12px;object-fit:contain}
+/* Reverse dark ink on transparent marks. Keep the full-colour tiles intact. */
+.night .marquee img[src$="-t.png"]:not([src$="fahasa-t.png"]){filter:invert(.88) hue-rotate(180deg) brightness(1.3)}
+.night .marquee img[src$="fahasa-t.png"]{filter:brightness(1.32)}
 .marquee figcaption{margin:16px auto 0;max-width:245px;font-size:15px;color:inherit;line-height:1.55;text-wrap:balance}
 @keyframes partnersFlow{to{transform:translateX(-100%)}}
 @media(hover:hover){.marquee:hover>div{animation-play-state:paused}}
@@ -285,7 +289,8 @@ textarea{resize:vertical}
  .riverside .brand img{width:clamp(78px,26vw,146px)}
 }
 @media(max-width:370px){
- .riverside header{gap:0;padding-inline:2%}
+ .riverside{--page-inset:2%}
+ .riverside header{gap:0}
  .riverside header .primary{padding-inline:6px}
 }
 @media(prefers-reduced-motion:reduce){
