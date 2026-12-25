@@ -45,8 +45,9 @@ for(let width of [1440,375,390,768,1024,1920]){
      if(location.hash==='#home'){
       const people=all('.teacher'),listed=teachersForCampus(state.campus)
       if(people.length!==listed.length||people.some((card,i)=>card.querySelector('.teacherName').textContent!==listed[i].title||card.querySelector('dd').textContent!==(english?en.roles[staff.indexOf(listed[i])]:listed[i].role)))errors.push('staff directory')
-      if(people.some(card=>card.scrollWidth>card.clientWidth+1||card.getBoundingClientRect().right>innerWidth))errors.push('teacher overflow')
-      if(people.filter(card=>card.offsetTop===0).length!==Math.min(listed.length,innerWidth>980?4:innerWidth>710&&listed.length!==4?3:innerWidth>=360?2:1))errors.push('team columns')
+      if(Math.abs($('#team').offsetHeight-innerHeight/2)>2)errors.push('team height '+$('#team').offsetHeight)
+      if(people.some(card=>card.scrollHeight>card.clientHeight+1||card.scrollWidth>card.clientWidth+1||card.getBoundingClientRect().right>innerWidth))errors.push('teacher overflow')
+      if(people.filter(card=>card.offsetTop===0).length!==Math.min(listed.length,innerWidth>950?4:innerWidth>680?2:1))errors.push('team columns')
      }
      const cols=all('.footContact,.footColumn').map(el=>el.getBoundingClientRect())
      if(cols.length!==4||$('.signature').getBoundingClientRect().top<$('.footGrid').getBoundingClientRect().bottom-1)errors.push('footer placement')
@@ -91,6 +92,7 @@ await check('Campus options follow the school catalogue',"all('.teamCampus label
 await js("$('.teamCampus input').focus()")
 await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39})
 await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39})
+await check('Second team fits half a screen', "Math.abs($('#team').offsetHeight-innerHeight/2)<2")
 await check('Keyboard campus choice changes personnel', "state.campus===1&&all('.teacherName').map(el=>el.textContent).join()===staff.filter(p=>p.campusId===1).map(p=>p.title).join()")
 await check('Team section contains only heading, selector and personnel', "!!$('#team h2 + .teamCampus')&&!$('#team p, #team a')")
 await js("$('#language').click()")
