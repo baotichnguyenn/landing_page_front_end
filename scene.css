@@ -6,7 +6,7 @@
  --water:#a7dee5;--sea:#72bed8;--ocean:#397eaa;
  --foam:#f7ffff;--lamp:#fff6d0;
 }
-.night.riverside{
+.riverside .night{
  --line:#0b2038;--skyline:#ebeddf;--white:#f4e6ca;--path:#ffdc93;
  --navy:#315380;--book:#669ac3;--coral:#d66e4f;--window:#ffce54;
  --mist:#1a324c;--skywash:#25465e;--cloud:#354b61;
@@ -34,8 +34,12 @@ em svg{position:absolute;bottom:-.09em;left:1%;width:100%;height:.18em}
 @keyframes drift{to{transform:translateX(28px)}}
 @keyframes flutter{to{transform:skewY(6deg)}}
 
-.riverside{--meadow:#eaf1c9;--shallows:#beeaf4;--stream:#76c8e6;--current:#5bb5d8}
-.night.riverside{--meadow:#294952;--shallows:#3a7691;--stream:#285b80;--current:#214969}
+.riverside{
+ --day-shallows:#beeaf4;--day-stream:#76c8e6;--day-current:#5bb5d8;
+ --night-shallows:#3a7691;--night-stream:#285b80;--night-current:#214969;
+ --meadow:#eaf1c9;--shallows:var(--day-shallows);--stream:var(--day-stream);--current:var(--day-current)
+}
+.riverside .night{--meadow:#294952;--shallows:var(--night-shallows);--stream:var(--night-stream);--current:var(--night-current)}
 .hero{position:relative;margin-top:calc(-1 * var(--head));height:max(675px,55.56vw);overflow:visible}
 .valley{position:absolute;width:100%;bottom:-1px;left:0;display:block}
 .drawing,.bank,.turnArt{pointer-events:none}

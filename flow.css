@@ -33,9 +33,7 @@ nav{margin:auto;gap:1.3vw}
 .submenu a:hover,.submenu a:focus-visible{background:var(--wash);color:var(--ink)}
 #language{white-space:nowrap;min-height:44px;font-weight:400;font-size:14px}
 #language .selected{font-weight:600;text-decoration:underline;text-decoration-thickness:2px}
-#theme,#menu,[data-motion],.circle{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%}
-#theme svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.7}
-.night #theme svg{fill:#ffdb80}
+#menu,[data-motion],.circle{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%}
 #menu{display:none;font-size:22px}
 .primary{display:inline-flex;background:var(--action);color:var(--on);padding:14px 25px;min-height:48px;border-radius:40px;text-decoration:none;line-height:1.35;justify-content:center;text-align:center;gap:12px}
 header .primary{white-space:nowrap;padding:12px 22px;min-height:44px}
@@ -44,7 +42,7 @@ header .primary{white-space:nowrap;padding:12px 22px;min-height:44px}
 .primary+.more{margin-left:24px}
 .circle,[data-motion]{border:1px solid var(--linecolor);margin:0 3px}
 .circle{font-size:20px}
-button.circle:enabled:hover,#theme:hover,[data-motion]:hover{background:var(--panel)}
+button.circle:enabled:hover,[data-motion]:hover{background:var(--panel)}
 .wrap{width:min(calc(100% - var(--gutter)*2),1250px);margin:auto}
 .chapter{position:relative;isolation:isolate;padding-block:clamp(72px,8.5vw,155px)}
 .chapter.tint{background:var(--wash);padding-block:clamp(48px,5.4vw,92px)}
@@ -96,12 +94,9 @@ main:has(> :is(#campuses,#registration,#calendar)){
 @keyframes schoolTilt{from{rotate:-24deg;scale:.8}60%{rotate:12deg;scale:1.08}to{rotate:0deg;scale:1}}
 @keyframes schoolRise{from{opacity:.55;translate:0 8px}to{opacity:1;translate:0 0}}
 main>.chapter:first-child:is(#campuses,#registration,#calendar){
- padding-top:clamp(32px,4vw,68px);
- background-image:linear-gradient(to bottom,var(--paper),transparent clamp(90px,12vw,190px)),
-  radial-gradient(ellipse 66% 480px at 12% 0,color-mix(in srgb,var(--accent) 24%,transparent),transparent)
+ padding-top:clamp(32px,4vw,68px)
 }
 .chapter:first-child.tint:before{display:none}
-.chapter:first-child.tint:after{background-image:none}
 .chapter h1 span{
  display:inline-grid;place-items:center;vertical-align:middle;
  width:1.65em;aspect-ratio:1;font-size:.63em;background:var(--accent);
@@ -501,7 +496,7 @@ textarea{resize:vertical}
  :root{--head:68px;--page-inset:3%}
  header{gap:6px}
  .brand img{width:clamp(92px,27vw,146px)}
- #menu,#theme{min-width:34px}
+ #menu{min-width:34px}
  #language{font-size:12px}
  header .primary{font-size:12px;padding:10px 12px}
  .board{grid-template-columns:1fr;gap:26px;padding:32px 20px;border-width:7px}
@@ -584,7 +579,7 @@ textarea{resize:vertical}
 .marquee{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 @media(max-width:760px){
  .riverside header{gap:2px}
- .riverside header :is(#pause,#theme,#menu){min-width:32px}
+ .riverside header :is(#pause,#menu){min-width:32px}
  .riverside header .primary{padding-inline:9px}
  .riverside .brand img{width:clamp(78px,26vw,146px)}
 }
@@ -651,3 +646,60 @@ textarea{resize:vertical}
  .pinned .dayWindow{overflow:visible;mask:none}
  .timeline{transform:none!important}
 }
+
+/* A continuous canvas with a navy opening, warm reading surfaces and a navy shore. */
+body:has(>header.night){background:var(--midnight)}
+main{background-color:var(--cream)}
+main.night,main>.night,main>.chapter.night,.riverside main>.chapter.night{background-color:var(--midnight)}
+main>.night:last-child{background-image:var(--shore-sky);padding-bottom:calc(var(--sky-depth) + 42px)}
+header.night .navitem>a[aria-current]{text-decoration-color:var(--action)}
+.night .spot,.night .explore img{background:var(--cream);border-radius:50%;padding:6px}
+.night .calendarGrid button:disabled{opacity:.75}
+.night .steps li:before{box-shadow:inset 0 0 0 1px #96c3ff63}
+.night .steps li[aria-current]:before{box-shadow:0 0 0 4px #ffdb8066}
+.night .paper,.night .paper:hover{color:#12203a}
+.night .paper:focus-visible{outline-color:#0d2c7c}
+
+/* Fades occupy their own space so text never crosses a low-contrast area. */
+main{--fade-height:clamp(130px,14vw,225px)}
+main>.chapter.night,.riverTurn{
+ --twilight:linear-gradient(var(--direction,180deg),var(--midnight) 0%,#162843 13%,#264665 30%,#658caa 49%,#b2d1e1 65%,#e4eff2 81%,var(--day-surface,var(--cream)) 99%);
+ --glint:radial-gradient(ellipse 60% 36% at 77% 62%,#ffedcc69,transparent);
+ --haze:radial-gradient(ellipse 75% 40% at 14% 41%,#16304f75,transparent)
+}
+main>.chapter.night:first-child{
+ padding-bottom:0;
+ background-image:radial-gradient(ellipse 75% 320px at 12% 235px,color-mix(in srgb,var(--accent) 8%,transparent),transparent)
+}
+main>.chapter.night:first-child:after,
+main>.chapter:not(.night)+.chapter.night:before{
+ content:"";position:relative;display:block;inset:auto;width:100%;height:var(--fade-height);
+ background:var(--glint),var(--haze),var(--twilight);box-shadow:0 2px var(--day-surface,var(--cream));border-radius:0;transform:none;pointer-events:none
+}
+main>.chapter.night:first-child:after{margin-top:clamp(38px,4vw,76px);top:1px}
+main>.chapter.night:first-child+.chapter{padding-top:clamp(36px,4vw,76px)}
+main>.chapter:not(.night)+.chapter.night{padding-top:0;scroll-margin-top:calc(-1 * var(--fade-height))}
+main>.chapter:not(.night)+.chapter.night:before{transform:rotate(180deg);top:-1px;margin-bottom:clamp(50px,6vw,110px)}
+main>.chapter.tint:has(+.night):after{display:none}
+main>.chapter.tint+.chapter.night{--day-surface:var(--pale-sky)}
+main>.night+.night.tint:before{display:none}
+#safety{padding-bottom:clamp(44px,5vw,82px)}
+#jobs{padding-top:clamp(28px,3vw,54px)}
+#contact{padding-bottom:clamp(40px,4vw,80px)}
+.invite h2:after{margin-inline:auto}
+main>.chapter.night+.chapter.night{box-shadow:0 -1px var(--midnight)}
+/* Keep each riverside label on the solid end of the gradient. */
+.riverTurn.dawn,.riverTurn.dusk{
+ background-image:var(--glint),var(--haze),var(--twilight);
+ background-size:100% 76%;background-repeat:no-repeat;background-position:bottom;
+ background-color:var(--midnight);
+ box-shadow:0 -1px var(--midnight),0 1px var(--cream)
+}
+.riverTurn.dusk{
+ --direction:0deg;
+ --glint:radial-gradient(ellipse 58% 34% at 64% 36%,#ffedcc5c,transparent);
+ --haze:radial-gradient(ellipse 70% 37% at 14% 66%,#16304f75,transparent);
+ background-color:var(--cream);
+ box-shadow:0 -1px var(--cream),0 1px var(--midnight)
+}
+.riverTurn.dusk.bend3{background-position:top;background-color:var(--midnight)}

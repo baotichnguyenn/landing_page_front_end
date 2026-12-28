@@ -49,10 +49,12 @@ const photo=(name,alt='',cls='')=>`<img loading="lazy" class="photo ${cls}" src=
 const icon=name=>`<img class="spot" loading="lazy" src="assets/${name}.png" alt="" width="60" height="60">`
 const fold=(label,body,open=false)=>`<details ${open?'open':''}><summary>${label}</summary>${body}</details>`
 const heading=id=>`<h2>${pair(titles[id])}</h2>`
+// The same section colour is used for direct links and for scrolling.
+const darkChapters=new Set(['trust','team','news','gallery','visit','campuses','registration','calendar','contact','jobs'])
 function section(id,body,style=''){
  const side=riverSections.get(id)
  const alongRiver=state.page===0&&side!==undefined
- return `<section class="chapter ${style==='tint'&&alongRiver?'':style} ${alongRiver?(side?'riverRight':'riverLeft'):''}" id="${id}" tabindex="-1">${alongRiver?bank(side):''}<div class="wrap">${body}</div></section>`
+ return `<section class="chapter ${darkChapters.has(id)?'night':''} ${style==='tint'&&alongRiver?'':style} ${alongRiver?(side?'riverRight':'riverLeft'):''}" id="${id}" tabindex="-1">${alongRiver?bank(side):''}<div class="wrap">${body}</div></section>`
 }
 function choices(key,items,selected){
  return `<div class="choices">${map(items,(x,i)=>`<button data-${key}="${i}" aria-pressed="${selected===i}">${x}</button>`)}</div>`
@@ -71,7 +73,7 @@ function invitation(){
  return section('visit',`<h2>${tr('Cùng con đến thăm Columbus','Come and visit Columbus')}</h2>${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))} ${link('contact',tr('Liên hệ với trường','Contact the school'))}`,'invite')
 }
 function hero(){
- return `<section class="hero" id="home">${landscape}
+ return `<section class="hero night" id="home">${landscape}
  <div class="intro"><h1>${tr('Hành trình','A journey of')} <em>${tr('hạnh phúc','joy')}<svg viewBox="0 0 345 17" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14Q126 -4 337 9Q348 10 336 13Q160 6 6 17Z" fill="#ffc229"/></svg></em></h1>
  <p>${tr('Trường Mầm non Columbus School · Hà Nội','Columbus School · Preschool in Hanoi')}</p>
  ${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))}</div>
@@ -178,7 +180,11 @@ const riverSections=new Map(riverPlan.map(([id],i)=>{
  return [id,crossings.length%2===0]
 }))
 function homepage(){
- return hero()+map(riverPlan,([id,view,grade])=>view()+(grade?bend(grade,riverSections.get(id)):''))
+ return hero()+map(riverPlan,([id,view,grade],index)=>{
+  if(!grade)return view()
+  const from=darkChapters.has(id),to=darkChapters.has(riverPlan[index+1][0])
+  return view()+bend(grade,riverSections.get(id),from,to)
+ })
 }
 const pageHeading=(id,symbol)=>`<h1>${pair(titles[id])} <span aria-hidden="true">${symbol}</span></h1>`
 

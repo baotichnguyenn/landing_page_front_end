@@ -7,7 +7,7 @@ The bilingual site runs in the browser with plain HTML, CSS and JavaScript. Node
 1. In the repository root, run `node build.mjs` using a modern Node installation. Development checks used Node 26.
 2. Open `dist/index.html#day` or serve `dist/` with a static server. For a quick edit cycle, open the root `index.html`, refresh after editing, and rebuild before testing the printable curriculum.
 3. Select a class and scroll from arrival through collection. The heading and class buttons stay below the navigation while the active block and photo change. Scroll back up to reverse. Switching classes while pinned starts the new timetable at arrival.
-4. Test both languages, phone and desktop widths, and the night theme. Run `node verify.mjs` on Windows for the browser suite.
+4. Test both languages, phone and desktop widths, and the transitions between navy and cream sections. Run `node verify.mjs` on Windows for the browser suite.
 
 ## Architecture
 
@@ -83,6 +83,12 @@ Adjust the staged paths to include all changed translations, scripts and approve
 | #bai-viet/N | Eight original articles, zero-based index | app.js, components.js |
 
 The router, header, locale preference, mobile disclosure behavior and keyboard handlers live in app.js. The section IDs and old hash map are in content.js. Keep old article positions and hashes stable. Every page blends its final section into the same illustrated shoreline. The homepage boat sails into the sea above the navy footer. On the standalone curriculum pages the shoreline is visible on screen and hidden in print. The shared footer has a blank Zalo URL. Only fill zaloUrl in content.js when the school supplies the destination. Facebook opens a school search until there is a verified account.
+
+## Section colours
+
+The site uses one fixed palette. The navy header and footer frame each page. In `components.js`, `darkChapters` assigns navy to the opening and closing sections, partners, team, news and gallery. The homepage hero and individual news articles also use navy. The other sections inherit the cream reading surface or pale sky tint.
+
+Keep the IDs in `riverPlan` aligned with the section functions. The bends interpolate between the neighbouring water colours in `scene.js`. The sky transitions use CSS gradients in `flow.css`. Keep all text on the solid ends of those gradients. Verify the day timetable, sticky enrolment steps and the transition into the lighthouse after layout changes.
 
 ## Editing the content
 

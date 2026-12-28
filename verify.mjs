@@ -37,6 +37,8 @@ for(let width of [1440,375,390,768,1024,1920]){
     await go(route)
     const issues=await js(`(()=>{
      const errors=[]
+     if($('#theme')||!$('main>section:first-child.night')||!$('main>section:last-child.night')||!$('footer.night'))errors.push('fixed colours')
+     if(all('#syllabus,#clubs,#journey,#meals,#kitchen,#safety,#fees,#offers,#request,#parents').some(el=>el.classList.contains('night')))errors.push('reading colours')
      if(all('main h1').length!==1)errors.push('page heading')
      const first={'co-so':'campuses','tuyen-sinh':'registration','ho-tro':'calendar'}[location.hash.slice(1)]
      if(first&&!document.querySelector('main > #'+first+':first-child h1'))errors.push('page opening')
@@ -206,7 +208,7 @@ await js("all('button[data-room]')[5].click()")
 await wait(130)
 await check('Class switch starts at arrival', "state.room===5&&!!$('.timeline li:first-child[aria-current]')")
 
-await js("$('#theme').click()")
+await check('Fixed section palette', "!$('#theme')&&!!$('.hero.night')&&!!$('#visit.night')&&['why','day','about'].every(id=>!$('#'+id).classList.contains('night'))")
 await go('home')
 await shot('night',1440,.62)
 await go('team')
@@ -214,7 +216,7 @@ await send('Runtime.evaluate',{expression:"Promise.all(all('.portrait img').map(
 await check('All portraits load', "all('.portrait img').length===teachersForCampus(state.campus).length&&all('.portrait img').every(im=>im.naturalWidth>0)")
 await check('Night team text and glass', "!$('.teacher')||getComputedStyle($('.teacher')).backdropFilter.includes('blur')&&getComputedStyle($('.teacherName')).color!==getComputedStyle(document.body).backgroundColor")
 await go('home')
-await js("$('#theme').click();$('#pause').click()")
+await js("$('#pause').click()")
 await check('Pause', "getComputedStyle($('.sail')).animationPlayState==='paused'&&getComputedStyle($('.marquee div')).animationPlayState==='paused'")
 await js("$('#pause').click();$('.paper').click()")
 await wait(130)

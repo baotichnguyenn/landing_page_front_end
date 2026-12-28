@@ -178,12 +178,22 @@ function bank(right){
  <path d="M90 66Q87 91 79 110M64 193q-4 15-3 26M132 347q8 23 8 50M106 466l-4 22"/>
  </g></svg>`
 }
-function bend(grade,right){
+function bend(grade,right,fromNight,toNight){
+ const change=fromNight===toNight?'':fromNight?'dawn':'dusk'
+ const darkLabel=grade===3?toNight:fromNight
+ const stops=change?['shallows','stream','current'].map(key=>`
+  <linearGradient id="${key}-${grade}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="300">
+   <stop stop-color="var(--${fromNight?'night':'day'}-${key})"/>
+   <stop offset="1" stop-color="var(--${toNight?'night':'day'}-${key})"/>
+  </linearGradient>`).join(''):''
+ const paint=change?`style="--shallows:url(#shallows-${grade});--stream:url(#stream-${grade});--current:url(#current-${grade})"`:''
+
  const shape=grade%3===0
   ?'M104 -3C104 194 461 31 712 134S1336 110 1336 303'
   :'M104 -3C104 159 500 274 763 169S1336 99 1336 303'
- return `<div class="riverTurn ${right?'fromEast':''} bend${grade}">
- <svg class="turnArt" viewBox="0 0 1440 300" aria-hidden="true" preserveAspectRatio="none">
+ return `<div class="riverTurn ${change} ${darkLabel?'night':''} ${right?'fromEast':''} bend${grade}">
+ <svg class="turnArt" ${paint} viewBox="0 0 1440 300" aria-hidden="true" preserveAspectRatio="none">
+ <defs>${stops}</defs>
  ${channel(shape)}
  <path fill="var(--current)" d="${grade===3?'M123 52C236 171 487 47 684 126S1094 180 1210 189C1102 177 866 197 704 118S234 146 123 52Z':'M138 71C284 244 542 278 755 192Q1053 64 1238 152Q1066 32 760 168C576 243 279 243 138 71Z'}"/>
  <g stroke="var(--foam)" fill="none" stroke-width="4" stroke-linecap="round">

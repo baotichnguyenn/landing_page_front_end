@@ -40,7 +40,6 @@ function navigation(){
  <button data-toggle="${i}" aria-expanded="false" aria-controls="sub${i}" aria-label="${tr('Các mục','Sections')} · ${tr(vi,en)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
  <div class="submenu" id="sub${i}" hidden>${map(sections,key=>link(key,pair(titles[key]),''))}</div></div>`)}</nav>
  ${document.body.classList.contains('riverside')?'<button id="pause" data-motion></button>':''}
- <button id="theme" aria-label="${tr('Chế độ tối','Dark theme')}" aria-pressed="${document.body.classList.contains('night')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/></svg></button>
  <button id="language" aria-label="${tr('Switch to English','Đổi sang tiếng Việt')}"><span class="${english?'':'selected'}">VI</span> / <span class="${english?'selected':''}">EN</span></button>
  ${link('registration',tr('Tuyển sinh','Admissions'),'primary')}`
 }
@@ -200,6 +199,7 @@ function render(force=false){
   $('header').innerHTML=navigation()
   bindNavigation()
   $('footer').innerHTML=footer(alongRiver)
+  $('#main').classList.toggle('night',!!post)
   $('#main').innerHTML=post?`<article id="article" class="wrap">${link('news',tr('← Bảng tin','← News'))}<h1>${post.title}</h1><small>${post.meta}</small><p class="lead">${post.desc}</p>${map(post.body,x=>'<p>'+x+'</p>')}</article>`:destinations[page]()
   // Native disclosure groups keep keyboard and screen reader behaviour.
   const groups=new Map()
@@ -273,7 +273,6 @@ document.addEventListener('click',event=>{
   return
  }
  closeMenu()
- if(el.id==='theme')el.setAttribute('aria-pressed',document.body.classList.toggle('night'))
  if(el.id==='language'||el.id==='footLanguage')setLocale(el.id==='footLanguage')
  if('motion' in d){state.paused=!state.paused;motion()}
  if('grade' in d){
