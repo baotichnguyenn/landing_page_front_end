@@ -36,12 +36,12 @@ const landscape = `<svg class="drawing valley" viewBox="0 0 1440 800" preserveAs
  <path fill="var(--meadow)" d="M0 512Q186 450 369 496T735 520C1030 538 1067 444 1440 493V666Q1240 624 1050 625T559 652T0 708Z"/>
  <path fill="var(--paper)" d="M0 628C298 550 416 673 640 649S1116 540 1440 626V800H0Z"/>
 </g>
-<g class="clouds" stroke="var(--skyline)"><use href="#puff" transform="translate(75 230) scale(.88)"/><use href="#puff" transform="translate(315 337) scale(.64)"/><use href="#puff" transform="translate(1290 249) scale(.85)"/><use href="#puff" transform="translate(955 344) scale(.62)"/></g>
+<g class="clouds" stroke="var(--skyline)"><use href="#puff" transform="translate(75 230) scale(.88)"/><use href="#puff" transform="translate(315 337) scale(.64)"/><use href="#puff" transform="translate(1290 249) scale(.85)"/><use href="#puff" transform="translate(955 283) scale(.62)"/></g>
 <g transform="translate(1230 180)" stroke="var(--skyline)" stroke-width="3.5">
 <g class="daylight"><circle r="34" fill="#ffc229"/><path transform="rotate(0)" d="M0 -47l1 -15"/><path transform="rotate(30)" d="M0 -47l1 -15"/><path transform="rotate(60)" d="M0 -47l1 -15"/><path transform="rotate(90)" d="M0 -47l1 -15"/><path transform="rotate(120)" d="M0 -47l1 -15"/><path transform="rotate(150)" d="M0 -47l1 -15"/><path transform="rotate(180)" d="M0 -47l1 -15"/><path transform="rotate(210)" d="M0 -47l1 -15"/><path transform="rotate(240)" d="M0 -47l1 -15"/><path transform="rotate(270)" d="M0 -47l1 -15"/><path transform="rotate(300)" d="M0 -47l1 -15"/><path transform="rotate(330)" d="M0 -47l1 -15"/></g>
 <path class="moon" fill="#ffdb80" d="M5-44A45 45 0 1 0 43 12Q-6 16 5-44"/></g>
 <g stroke="var(--skyline)" stroke-width="3.5"><path d="M235 280q11-5 21 6q7-14 22-13m-7 32q9-5 17 4q8-13 18-11M846 422q13-6 24 7q7-16 24-13m17-26q9-3 16 5q6-11 16-9"/></g>
-<use href="#twinkle" transform="translate(245 187) scale(1.35)"/><use href="#twinkle" transform="translate(1330 342) scale(.8)"/>
+<use href="#twinkle" transform="translate(334 187) scale(1.35)"/><use href="#twinkle" transform="translate(1330 342) scale(.8)"/>
 
 <!-- The distant river comes from the low hills, under the footbridge. -->
 <g stroke="none">
@@ -57,8 +57,10 @@ const landscape = `<svg class="drawing valley" viewBox="0 0 1440 800" preserveAs
  <use href="#wave" transform="translate(1123 634) scale(.64)"/>
 </g>
 <!-- Footpath to school and paired rows of trees. -->
+<g class="schoolPath">
 <path fill="var(--path)" stroke="none" d="M1172 506C1252 557 1117 534 1046 562L1118 578C1191 548 1308 555 1200 503Z"/>
 <path class="pen" stroke-dasharray="8 12" d="M1183 508C1290 550 1142 537 1079 566"/>
+</g>
 <g class="academy" transform="translate(582 12) scale(.86)">
  <use href="#elm" transform="translate(538 588) rotate(-5) scale(1.08)"/>
  <use href="#pine" transform="translate(895 569) scale(.92)"/>
@@ -288,8 +290,6 @@ function bindRiver(){
  releaseRiver()
  const boat=document.querySelector('.boat')
  if(!boat)return
- const firstBank=document.querySelector("#trust .bank")
- const originalBank=firstBank.querySelector("[data-voyage]").getAttribute("d")
  const courses=[...document.querySelectorAll('[data-voyage]')].map(path=>{
   const length=path.getTotalLength()
   const count=Math.ceil(length/7)
@@ -300,16 +300,8 @@ function bindRiver(){
  const mix=(a,b,t)=>a+(b-a)*t
  const clamp=t=>Math.min(1,Math.max(0,t))
  function measure(){
-  // Match the centred 76% valley outlet, then rejoin the existing bank.
-  const bankPath=innerWidth>760?'M252 -3C252 156 37 139 98 306S104 499 104 603':originalBank
-  if(firstBank.querySelector('[data-voyage]').getAttribute('d')!==bankPath){
-   firstBank.querySelectorAll('.channel path').forEach(path=>path.setAttribute('d',bankPath))
-   const course=courses.find(c=>c.path.ownerSVGElement===firstBank)
-   const length=course.path.getTotalLength()
-   course.points=Array.from({length:101},(_,i)=>course.path.getPointAtLength(length*i/100))
-  }
   const unit=document.documentElement.clientWidth/1440
-  const startSize=document.querySelector(".valley").getBoundingClientRect().width/1440*(innerWidth<=600?1.56:1.01)
+  const startSize=unit*(innerWidth<=600?1.56:1.01)
   const bankSize=Math.min(.63,Math.max(.155,unit*.51))
   const footerSize=Math.max(.145,unit*.27)
   legs=courses.map(({path,points})=>{

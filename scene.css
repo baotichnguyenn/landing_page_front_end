@@ -119,35 +119,29 @@ main .chapter:is(.riverLeft,.riverRight){background:transparent;padding-block:cl
 .boat{position:absolute;z-index:2;left:0;top:0;overflow:visible;transform-origin:0 0;will-change:transform;pointer-events:none}
 .riverside main>.hero{animation:none}
 
-/* Two matching prints frame the original landscape. */
-.heroPhotos{display:flex;align-items:center;justify-content:center;gap:3%;pointer-events:none}
+/* The lower print follows the boat's resting height in the 1440 × 800 scene. */
+.heroPhotos{position:absolute;inset:0;pointer-events:none}
 .heroPhotos img{
- display:block;width:44%;aspect-ratio:1.38;height:auto;object-fit:cover;
+ position:absolute;left:3%;top:calc(var(--head) + 2vw);display:block;width:17%;aspect-ratio:1.34;height:auto;object-fit:cover;
  border:clamp(4px,.55vw,10px) solid #fffdf6;border-radius:9%;
  box-shadow:0 6px 18px #142f591f;rotate:-5deg
 }
-.heroPhotos img+img{rotate:5deg}
+.heroPhotos img+img{rotate:5deg;top:auto;bottom:18.5vw;translate:0 50%;left:auto;right:3%}
 @media(min-width:761px){
- .hero{height:calc(var(--head) + 39vw + 46px)}
- .valley{width:76%;left:12%;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
- .hero .intro{padding-top:calc(var(--head) + 3vw)}
+ .hero{height:clamp(max(55.56vw,550px),100svh,calc(55.56vw + 145px))}
+ .hero .intro{padding-top:max(calc(var(--head) + 3vw),13svh)}
  .hero h1{font-size:4.65vw}
  .hero .intro p{margin:1.2vw auto}
- .hero .landing{left:33%;bottom:.7vw}
- .hero .landmark{width:5.32vw}
- .heroPhotos{position:absolute;top:calc(var(--head) + 1.6vw);left:2.5%;right:2.5%;justify-content:space-between}
- .heroPhotos img{width:18%;aspect-ratio:1.26}
- #trust .bank{overflow:visible}
- #trust .bank>path{display:none}
+ .valley .academy{transform:translate(507px,91px) scale(.7)}
+ .valley .schoolPath{transform:translateX(-192px)}
 }
 @media(max-width:760px){
- .hero{height:auto;padding-bottom:53vw}
+ .hero{height:auto;padding-bottom:75vw}
  .hero .intro{padding-top:calc(var(--head) + 24px)}
  .hero .intro h1{font-size:clamp(39px,10vw,52px)}
  .hero .intro p{margin:16px auto}
- .heroPhotos{position:relative;z-index:1;width:93%;margin:26px auto 0;max-width:460px}
-}
-@media(min-width:761px) and (max-width:1000px){
- .hero .landing strong{font-size:20px}
- .hero .landing{bottom:0}
+ .heroPhotos img{top:auto;bottom:46vw;width:30%;left:5%}
+ .heroPhotos img+img{width:24%;right:2%;bottom:17vw}
+ .valley .academy{transform:translate(488px,124px) scale(.62)}
+ .valley .schoolPath{transform:translateX(-269px)}
 }
