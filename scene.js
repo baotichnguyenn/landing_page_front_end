@@ -288,6 +288,8 @@ function bindRiver(){
  releaseRiver()
  const boat=document.querySelector('.boat')
  if(!boat)return
+ const firstBank=document.querySelector("#trust .bank")
+ const originalBank=firstBank.querySelector("[data-voyage]").getAttribute("d")
  const courses=[...document.querySelectorAll('[data-voyage]')].map(path=>{
   const length=path.getTotalLength()
   const count=Math.ceil(length/7)
@@ -298,6 +300,14 @@ function bindRiver(){
  const mix=(a,b,t)=>a+(b-a)*t
  const clamp=t=>Math.min(1,Math.max(0,t))
  function measure(){
+  // Match the centred 76% valley outlet, then rejoin the existing bank.
+  const bankPath=innerWidth>760?'M252 -3C252 156 37 139 98 306S104 499 104 603':originalBank
+  if(firstBank.querySelector('[data-voyage]').getAttribute('d')!==bankPath){
+   firstBank.querySelectorAll('.channel path').forEach(path=>path.setAttribute('d',bankPath))
+   const course=courses.find(c=>c.path.ownerSVGElement===firstBank)
+   const length=course.path.getTotalLength()
+   course.points=Array.from({length:101},(_,i)=>course.path.getPointAtLength(length*i/100))
+  }
   const unit=document.documentElement.clientWidth/1440
   const startSize=document.querySelector(".valley").getBoundingClientRect().width/1440*(innerWidth<=600?1.56:1.01)
   const bankSize=Math.min(.63,Math.max(.155,unit*.51))
