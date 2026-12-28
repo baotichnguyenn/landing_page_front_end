@@ -19,12 +19,27 @@ async function js(expression){let r=await send('Runtime.evaluate',{expression,re
 await send('Page.navigate',{url:pathToFileURL(resolve('dist/index.html')).href})
 await wait(850)
 const failures=[]
+// Exercise even lazy, small-screen-only and alternate-campus art in the browser.
+const images=fs.readdirSync('dist/assets').filter(f=>/\.(svg|png|jpe?g|webp)$/i.test(f)).map(f=>'assets/'+f)
+const media=await send('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:`(async()=>{
+ const sources=new Set([...${JSON.stringify(images)},...Object.values(gallerySets).flat(2).map(([file])=>file.startsWith('data:')?file:'assets/'+file)])
+ const bad=[]
+ await Promise.all(Array.from(sources,async src=>{
+  const img=new Image()
+  img.src=src
+  try{await img.decode()}catch{bad.push(src.slice(0,100))}
+ }))
+ return {count:sources.size,bad}
+})()`})
+if(media.exceptionDetails)throw Error(media.exceptionDetails.exception.description)
+console.log('Decoded images',media.result.value.count,'failed',media.result.value.bad)
+if(media.result.value.bad.length)failures.push(media.result.value.bad)
 async function go(hash){
  await js("location.hash='"+hash+"'")
  await wait(80)
 }
 async function shot(name,width,scale){
- await wait(370)
+ await wait(760)
  const clip={x:0,y:await js('scrollY'),width,height:width<700?842:940,scale}
  const file=await send('Page.captureScreenshot',{format:'jpeg',quality:89,clip})
  fs.writeFileSync('evidence/'+name+'.jpg',Buffer.from(file.data,'base64'))
@@ -38,7 +53,7 @@ for(let width of [1440,375,390,768,1024,1920]){
     const issues=await js(`(()=>{
      const errors=[]
      if($('#theme')||!$('main>section:first-child.night')||!$('main>section:last-child.night')||!$('footer.night'))errors.push('fixed colours')
-     if(all('#syllabus,#clubs,#journey,#meals,#kitchen,#safety,#fees,#offers,#request,#parents').some(el=>el.classList.contains('night')))errors.push('reading colours')
+     if(all('#syllabus,#clubs,#journey,#meals,#kitchen,#safety,#fees,#offers,#request').some(el=>el.classList.contains('night')))errors.push('reading colours')
      if(all('main h1').length!==1)errors.push('page heading')
      const first={'co-so':'campuses','tuyen-sinh':'registration','ho-tro':'calendar'}[location.hash.slice(1)]
      if(first&&!document.querySelector('main > #'+first+':first-child h1'))errors.push('page opening')
@@ -46,6 +61,20 @@ for(let width of [1440,375,390,768,1024,1920]){
      if(/undefined|\\[object Object\\]/.test(document.body.innerText))errors.push('bad text')
      if([...document.images].some(x=>x.complete&&!x.naturalWidth))errors.push('image')
      if(!document.querySelector('footer .lighthouse')||!getComputedStyle(document.querySelector('main')).backgroundImage.includes('gradient'))errors.push('missing footer scene')
+     if($('#contact,#jobs,a[href="#contact"],a[href="#jobs"]'))errors.push('retired support section')
+     if(location.hash==='#ho-tro'&&all('main>section').map(el=>el.id).join()!=='calendar,request,parents')errors.push('support order')
+     if(location.hash==='#co-so'){
+      if(all('.schoolGallery').length!==2)errors.push('missing gallery')
+      for(const gallery of all('.schoolGallery')){
+       const tiles=[...gallery.querySelectorAll('.galleryTile')].filter(tile=>tile.offsetWidth)
+       if(tiles.length!==(gallery.offsetWidth<410?4:gallery.offsetWidth<525?5:6)||tiles.some(t=>!t.offsetHeight||!t.querySelector('img').alt))errors.push('gallery grid')
+      }
+      if(innerWidth<=980&&$('#campuses .choices').getBoundingClientRect().top>$('#campusGallery').getBoundingClientRect().top)errors.push('campus selector order')
+      const entries=bookEntry(2)[2],clubs=all('.clubTile')
+      if(clubs.length!==entries.length||!entries.every(([title,body],i)=>clubs.some(tile=>
+       tile.querySelector('span').textContent===title&&tile.querySelector('p').textContent===body&&tile.querySelector('img').src.endsWith(clubImages[i]))))errors.push('club artwork and copy')
+      if(clubs.some(c=>c.scrollWidth>c.clientWidth+1))errors.push('club overflow')
+     }
      if(location.hash==='#home'){
       const people=all('.teacher'),listed=teachersForCampus(state.campus)
       if(people.length!==listed.length||people.some((card,i)=>card.querySelector('.teacherName').textContent!==listed[i].title||card.querySelector('dd').textContent!==(english?en.roles[staff.indexOf(listed[i])]:listed[i].role)))errors.push('staff directory')
@@ -241,7 +270,30 @@ await go('chuong-trinh/2')
 await check('Clubs separate from four curriculum pages',"!!$('#clubs')&&all('.bookNav button').length===4&&!$('.bookNav').textContent.includes('Clubs')")
 await js("all('#clubs summary')[0].click();all('#clubs summary')[1].click()")
 await check('One open club', "all('#clubs details[open]').length===1&&all('#clubs details')[1].open")
+await check('Clubs enter and float', "!!$('.clubSketch.mediaArrival')&&getComputedStyle($('.clubTile')).animationName==='clubFloat'")
+const artOrder=await js("all('.clubSketch').map(x=>x.src).join()")
+await js("$('#language').click();$('#language').click()")
+await check('The same club is open after translation', "all('.clubTile')[1].open&&all('.clubSketch').map(x=>x.src).join()==="+JSON.stringify(artOrder))
+for(const [key,id] of [['campuses','campusGallery'],['kitchen','kitchenView']]){
+ await go(key)
+ await wait(220)
+ const first='#'+id+' .galleryTile'
+ await check(key+' enters on scroll', "!!$('"+first+".mediaArrival')")
+ await js("$('"+first+"').focus();$('"+first+"').click()")
+ await check(key+' full image and keyboard focus',"!!$('.galleryViewer:modal')&&document.activeElement===$('.galleryClose')&&$('.galleryViewer img').src===$('"+first+" img').src")
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37})
+ await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37})
+ await check(key+' wraps to sixth image', "$('.galleryViewer img').src===all('"+first+" img')[5].src")
+ await js("$('.galleryNext').click()")
+ await check(key+' next image', "$('.galleryViewer img').src===$('"+first+" img').src")
+ await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+ await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+ await wait(90)
+ await check(key+' Escape restores gallery focus',"!$('.galleryViewer')&&document.activeElement===$('"+first+"')")
+}
+const firstCampus=await js("all('.schoolGallery').map(g=>g.querySelector('img').src)")
 await go('co-so/1')
+await check('Both campus galleries switch images', "all('.schoolGallery').every((g,i)=>g.querySelector('img').src!=="+JSON.stringify(firstCampus)+"[i])")
 await js("all('[data-zone]')[1].click();all('[data-meal]')[2].click();all('[data-age]')[2].click()")
 await check('Second campus, library and menu',"state.campus===1&&$('#roomInfo').textContent.includes('Library')&&$('#mealList').textContent.includes('Shrimp')&&state.age===2")
 await check('Dining follows the curriculum and precedes safety',"!!$('#journey + #meals + #kitchen + #safety')&&all('.foodStory svg').length===2")
@@ -281,8 +333,43 @@ await js("$('#language').click()")
 await check('Form survives locale change',"!english&&$('#enquiry').elements.parent.value==='Test'&&$('#enquiry').elements.phone.value==='123'&&state.date.startsWith('2027')")
 await js("window.savedDraft='';openDraft=uri=>{window.savedDraft=uri};$('#enquiry').elements.phone.value='0900000000';$('#enquiry').requestSubmit()")
 await check('Email handoff intercepted locally', "window.savedDraft.startsWith('mailto:'+school.email)&&decodeURIComponent(window.savedDraft).includes('Test')&&$('#feedback').textContent.includes('gửi thư')")
+// Scroll through every route, including the long river, in view-height increments.
+for(const route of ['home','co-so','tuyen-sinh','ho-tro']){
+ await go(route)
+ const audit=await send('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:`(async()=>{
+  const paint=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+  const seen=new Set(),issues=new Set()
+  for(let top=0;top<document.documentElement.scrollHeight;top+=innerHeight*.78){
+   scrollTo(0,top)
+   await paint()
+   const media=all('main img, footer img, .landmark, .rushes, .valley .academy, .valley .grove, .valley .bridge, .foodStory svg, .course svg, .lighthouse')
+   for(const el of media){
+    const r=el.getBoundingClientRect()
+    if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)continue
+    seen.add(el)
+   }
+   if(scrollY+innerHeight>=document.documentElement.scrollHeight-1)break
+  }
+  await paint()
+  for(const el of seen){
+   if(!el.closest('.mediaArrival'))issues.add('No movement for '+el.outerHTML.slice(0,90))
+   if(el.tagName==='IMG'&&(!el.complete||!el.naturalWidth))issues.add('Unloaded '+el.src.slice(0,120))
+  }
+  for(const el of all('svg use')){
+   const ref=el.getAttribute('href')
+   if(ref?.startsWith('#')&&!document.getElementById(ref.slice(1)))issues.add('Missing symbol '+ref)
+  }
+  if(!$('.lightshaft.mediaArrival'))issues.add('Missing beam')
+  return {count:seen.size,issues:[...issues]}
+ })()`})
+ if(audit.exceptionDetails)throw Error(audit.exceptionDetails.exception.description)
+ const {count,issues}=audit.result.value
+ console.log(route,'artwork seen',count,issues)
+ if(issues.length||!count)failures.push({route,issues})
+}
 await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
 await go('syllabus')
+await check('Reduced imagery and clubs', "!$('.mediaArrival')&&getComputedStyle($('.clubTile')).animationName==='none'&&getComputedStyle($('.clubSketch')).opacity==='1'")
 await check('Reduced book',"all('.spread:not([hidden])').length===1&&$('.bookNav').offsetHeight>0")
 await go('home')
 await check('Reduced boat and sponsors',"getComputedStyle($('.sail')).animationName==='none'&&getComputedStyle($('.marquee div')).animationName==='none'")
@@ -301,7 +388,7 @@ await check('Mobile curriculum selector',"all('.spread:not([hidden])').length===
 // Verify the shared shore on a route without a river and exercise both panels.
 await go('ho-tro')
 await js('scrollTo(0,document.documentElement.scrollHeight)')
-await check('Support sky blends into the shared shore', "getComputedStyle($('#jobs')).backgroundImage.includes('gradient')&&!!$('.lighthouse')&&!$('.boat')")
+await check('Support sky blends into the shared shore', "getComputedStyle($('#parents')).backgroundImage.includes('gradient')&&!!$('.lighthouse')&&!$('.boat')")
 await js("$('.channels details:last-child summary').click()")
 await check('Two campus phone numbers', "all('.channels details[open] a').length===2&&all('.channels details[open] a').every((a,i)=>a.protocol==='tel:'&&a.href.endsWith(campuses[i][2].replaceAll(' ','')))")
 await js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")

@@ -1,0 +1,63 @@
+/* Each group of three fills twelve tracks. The order is also the tab order. */
+.clubIntro{max-width:650px;margin-bottom:clamp(32px,4vw,60px)}
+.clubIntro h2{margin-bottom:18px}
+.clubGrid{
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+ gap:clamp(20px,2.2vw,34px);align-items:center
+}
+#clubs .clubTile{
+ --club-paper:#fff0bc;--club-lift:-5px;
+ grid-column:span var(--club-span);min-width:0;
+ border:0;border-radius:clamp(20px,2vw,32px);
+ background:var(--club-paper);box-shadow:0 6px 0 #0d2c7c0a;
+ scroll-margin-top:15px
+}
+#clubs .clubTile:nth-child(4n+2){--club-paper:#c9eefa;--club-lift:5px}
+#clubs .clubTile:nth-child(4n+3){--club-paper:#fffbf0}
+#clubs .clubTile:nth-child(4n+4){--club-paper:#d8f3eb;--club-lift:5px}
+#clubs .clubTile summary{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;
+ gap:12px;align-items:center;border-radius:inherit;
+ padding:clamp(16px,1.65vw,26px);font:500 clamp(21px,1.85vw,30px)/1.22 Lora,serif;
+ color:var(--ink)
+}
+#clubs .clubTile summary:after{
+ width:36px;height:36px;background:var(--panel);color:var(--ink);
+ transition:background-color .2s,color .2s
+}
+#clubs .clubTile:is([open],:hover,:focus-within) summary:after{
+ background:var(--ink);color:var(--paper)
+}
+#clubs .clubTile p{font-size:15px;padding:0 clamp(16px,1.65vw,26px) 24px;margin:0}
+.clubSketch{
+ grid-column:1/-1;width:100%;height:clamp(114px,11vw,172px);display:block;
+ object-fit:contain;pointer-events:none
+}
+.clubSketch:not([src$=".svg"]){object-fit:cover;border-radius:16px}
+@media(prefers-reduced-motion:no-preference){
+ #clubs .clubTile{animation:clubFloat 5s ease-in-out infinite alternate}
+ #clubs .clubTile:nth-child(3n+1){animation-delay:-2.1s;animation-duration:4.2s}
+ #clubs .clubTile:nth-child(3n+2){animation-delay:-3.8s;animation-duration:4.7s}
+ #clubs .clubTile:is(:hover,:focus-within,[open]){animation-play-state:paused}
+}
+@keyframes clubFloat{
+ from{translate:0 calc(-1 * var(--club-lift))}
+ to{translate:0 var(--club-lift)}
+}
+@media(max-width:850px){
+ .clubGrid{grid-template-columns:1fr 1fr;gap:20px 14px}
+ #clubs .clubTile{grid-column:span 1}
+ #clubs .clubTile:nth-child(5){grid-column:1/-1}
+ #clubs .clubTile:nth-child(5) .clubSketch{grid-column:1;width:clamp(80px,26vw,170px)}
+ #clubs .clubTile:nth-child(5) summary{grid-template-columns:auto minmax(0,1fr) auto}
+}
+@media(max-width:580px){
+ #clubs .clubTile summary{font-size:18px;gap:10px 5px;padding:13px 11px}
+ #clubs .clubTile summary:after{width:26px;height:26px;font-size:20px}
+ #clubs .clubTile p{padding:0 12px 18px;font-size:14px;line-height:1.5}
+ .clubSketch{height:clamp(75px,24vw,116px)}
+}
+@media(max-width:374px){
+ #clubs .clubTile summary{font-size:16px;padding:11px 8px}
+ #clubs .clubTile summary:after{width:22px;height:22px}
+}

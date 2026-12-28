@@ -1,0 +1,23 @@
+/* Add to existing placement and hover transforms, including the offset of the right hero photo.
+   With motion disabled or additive animation unsupported, the artwork stays in its final position. */
+@media screen and (prefers-reduced-motion:no-preference){
+ @supports (animation-composition:add){
+  :is(main,footer) .mediaArrival{
+   animation:mediaShift 620ms var(--settle, ease-out) var(--arrival-delay,0ms) backwards;
+   animation-composition:add
+  }
+  .galleryTile:nth-child(3n+2),.clubTile:nth-child(3n+2) img{--arrival-delay:45ms}
+  .galleryTile:nth-child(3n),.clubTile:nth-child(3n) img{--arrival-delay:90ms}
+  .heroPhotos img:first-child,.galleryTile:nth-child(odd),.foodStory:first-child svg{--arrival-x:-9px}
+  .heroPhotos img+img,.galleryTile:nth-child(even),.foodStory:last-child svg{--arrival-x:9px}
+  @container (min-width:410px){
+   .galleryTile:nth-child(2),.galleryTile:nth-child(4){--arrival-x:0px}
+   .galleryTile:nth-child(5){--arrival-x:9px}
+  }
+  .spot,.marquee img,.course svg,.valley .bridge,.rushes,.lightshaft,.lighthouse{--arrival-y:9px}
+ }
+}
+@keyframes mediaShift{
+ from{translate:var(--arrival-x,0px) var(--arrival-y,clamp(14px,2vw,26px))}
+ to{translate:0 0}
+}

@@ -79,9 +79,9 @@ Adjust the staged paths to include all changed translations, scripts and approve
 | Hash | Content | Implementation |
 |---|---|---|
 | #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js |
-| #co-so | Campus explorer, syllabus, clubs, milestones, meals, kitchens, health | components.js, dining-art.js, print.mjs |
+| #co-so | Campus explorer, syllabus, clubs, milestones, meals, kitchens, health | components.js, galleries.js, clubs.js, dining-art.js, print.mjs |
 | #tuyen-sinh | Admissions steps, regulations, fees, discounts | components.js |
-| #ho-tro | Calendar, trial or visit request, FAQ, contacts, vacancies | booking.js |
+| #ho-tro | Calendar, trial or visit request, parent handbook and FAQ | booking.js |
 | #bai-viet/N | Eight original articles, zero-based index | app.js, components.js |
 
 The router, header, locale preference, mobile disclosure behavior and keyboard handlers live in app.js. The section IDs and old hash map are in content.js. Keep old article positions and hashes stable. Every page blends its final section into the same illustrated shoreline. The homepage boat sails into the sea above the navy footer. On the standalone curriculum pages the shoreline is visible on screen and hidden in print. The shared footer has a blank Zalo URL. Only fill zaloUrl in content.js when the school supplies the destination. Facebook opens a school search until there is a verified account.
@@ -112,20 +112,32 @@ Use trusted editorial inputs. These modules are local JavaScript, with text inte
 
 Replace the two entries in `homePhotos` in `content.js` with approved photos and Vietnamese and English descriptions. Save landscape images with centred subjects as `assets/home-1.webp` and `assets/home-2.webp`. Use just the filename in each entry. The initial photos are shared gallery placeholders. Rebuild with `node build.mjs`.
 
-## Meals and kitchen photos
+## Meals
 
 The weekday buttons at `#meals` use Monday through Friday order. Update the menu in `school.js` under `suc-khoe` and the corresponding `en.meals` rows in `english.js`. In `content.js`, each `menuHighlights` entry lists four illustration keys in meal order and a featured raw ingredient. The reference weight, energy and nutrient amounts come from the [FDA produce charts](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-fruits-vegetables-and-fish). These figures describe only the stated raw weight. Whole-meal totals would require portion and recipe data from the school.
 
-Save approved kitchen photos in `assets/` with lowercase names such as `kitchen-ancora.webp` and `kitchen-capitale.webp`. Aim for a landscape crop near 620 × 384. Set the filenames in `kitchenPhotos` in `content.js`, Sun Ancora first and D’Capitale second. Each null entry uses its illustrated placeholder from `dining-art.js`. Rebuild and check both campus buttons at `#kitchen` in both languages.
+## Campus and kitchen galleries
+
+Edit `gallerySets` in `galleries.js`. Both `campus` and `kitchen` have a Sun Ancora list followed by a D’Capitale list. The two sections share the selected campus. The initial photos depict general school activities. The kitchen illustrations are placeholders.
+
+1. Save approved photos in `assets/` with names such as `gallery-ancora-garden.webp` or `kitchen-capitale-prep.webp`.
+2. Keep six entries per list. Each entry contains the filename, Vietnamese description, English description and an optional crop position. For example, use `['gallery-ancora-garden.webp', 'Vườn trường', 'School garden', '55% 50%']`. The second kitchen entry can also use the matching `kitchenPhotos` filename in `content.js`. A null value there uses the illustration from `dining-art.js`.
+3. Check both campuses in both languages at `#campuses` and `#kitchen`. The first four images appear on narrow screens. Wider grids add the fifth and sixth. Visitors can open any visible image to browse all six using buttons or arrow keys. Escape closes the viewer and returns focus.
+
+## Clubs and scroll animation
+
+Keep `clubImages` in `clubs.js` in the same order as the titles and descriptions from `bookEntry(2)`. Use `assets/club-*.svg` for illustrations or `assets/club-*.webp` for approved photos. The display order shuffles on page load and remains stable through language switches. In `clubs.css` the floating motion pauses while a tile is open, hovered or focused.
+
+`reveals.js` watches images and selected SVG layers in the main content and footer, including new items after a campus or menu change. Add selectors for new illustration layers to `targets`. In `reveals.css`, set `--arrival-x`, `--arrival-y` and `--arrival-delay` to adjust movement. Each element moves once on entering the viewport. Reduced motion leaves the artwork in place.
 
 ## Checks
 
-Run `node verify.mjs` after building. The harness uses Node 26, Chrome installed in the Windows Program Files location, and a local temporary browser profile. It writes JPEG captures and results.json to evidence. It tests the 2026–27 calendar using January 2027 as a future fixture. The mail handler is intercepted in the test page and no email is sent. The project has no configured package manager, lint script or TypeScript project.
+Run `node verify.mjs` after building. The harness uses Node 26, Chrome installed in the Windows Program Files location, and a local temporary browser profile. It writes JPEG captures and results.json to evidence. It decodes the bundled artwork, scrolls through each page and checks the two galleries, keyboard controls, club entries and reduced motion. It tests the 2026–27 calendar using January 2027 as a future fixture. The mail handler is intercepted in the test page and no email is sent. The project has no configured package manager, lint script or TypeScript project.
 
 ## Before public release
 
 * Request official staff portraits and individual qualifications. The classroom photography is general and does not identify the named staff.
-* Confirm the school’s credential scope, tuition, offer conditions, expired job deadlines and 2026–27 calendar. Content comes from the supplied wireframe. The term list and date marks differ for some outings. Keep these independent until reconciled.
+* Confirm the school’s credential scope, tuition, offer conditions and 2026–27 calendar. Content comes from the supplied wireframe. The term list and date marks differ for some outings. Keep these independent until reconciled.
 * Verify Sun Ancora. The admissions and facility listings use 0335 247 123, while a contact block gives 0335 247 124. Current campus links use 123.
 * The source policy files are Vietnamese. English pages include editorial summaries and downloads of the originals. English editorial text is condensed in several sections. Have staff approve translations before publication.
 * No live availability, application processing or email delivery service was supplied. A visit or trial request opens a draft in the visitor’s email application. Sending the email and receiving confirmation from the school are separate steps. No payment or authentication code was located in the landing app.

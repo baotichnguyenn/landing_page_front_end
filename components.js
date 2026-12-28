@@ -19,8 +19,8 @@ function footer(alongRiver=false,root=''){
  return `<div class="footContent">
  ${harbour(alongRiver)}
  <div class="footGrid">
-  <div class="footContact">
-   <h2>${tr('Liên hệ Columbus','Get in touch')}</h2>
+  <div class="footContact" id="get-in-touch">
+   <h2>${pair(titles['get-in-touch'])}</h2>
    <a class="schoolEmail" href="mailto:${email}">${email}</a>
    <div class="channels">
     <a aria-label="${tr("Tìm Columbus School trên Facebook","Find Columbus School on Facebook")}" title="Facebook" href="https://www.facebook.com/search/pages/?q=Columbus%20School%20H%C3%A0%20N%E1%BB%99i">${channelIcon('M14 22V13H17L17.5 9.5H14V7.3Q14 5.6 15.8 5.6H18V2.3Q16.4 2 15 2Q10 2 10 7V9.5H7V13H10V22Z')}</a>
@@ -50,7 +50,7 @@ const icon=name=>`<img class="spot" loading="lazy" src="assets/${name}.png" alt=
 const fold=(label,body,open=false)=>`<details ${open?'open':''}><summary>${label}</summary>${body}</details>`
 const heading=id=>`<h2>${pair(titles[id])}</h2>`
 // The same section colour is used for direct links and for scrolling.
-const darkChapters=new Set(['trust','team','news','gallery','visit','campuses','registration','calendar','contact','jobs'])
+const darkChapters=new Set(['trust','team','news','gallery','visit','campuses','registration','calendar','parents'])
 function section(id,body,style=''){
  const side=riverSections.get(id)
  const alongRiver=state.page===0&&side!==undefined
@@ -70,7 +70,7 @@ function contact(i,inFooter=false){
  return title+location+actions
 }
 function invitation(){
- return section('visit',`<h2>${tr('Cùng con đến thăm Columbus','Come and visit Columbus')}</h2>${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))} ${link('contact',tr('Liên hệ với trường','Contact the school'))}`,'invite')
+ return section('visit',`<h2>${tr('Cùng con đến thăm Columbus','Come and visit Columbus')}</h2>${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))} ${link('get-in-touch',tr('Liên hệ với trường','Contact the school'))}`,'invite')
 }
 function hero(){
  return `<section class="hero night" id="home">${landscape}
@@ -207,10 +207,11 @@ function campusInfo(){
 }
 function campusSection(){
  return section('campuses',`${pageHeading('campuses','🧭')}<div class="split">
- <div><img class="care" src="assets/care.jpg" width="900" height="600" alt="${tr('Minh họa khu vui chơi, vệ sinh, ăn uống và y tế','Illustration of play, hygiene, dining and first aid spaces')}">
+ ${choices('campus',campuses.map(c=>c[0]),state.campus)}
+ <div class="campusMedia"><div id="campusGallery">${schoolGallery('campus')}</div>
  <div class="explore">${map(zones,(x,i)=>`<button data-zone="${i}" aria-pressed="${i===state.zone}">${icon(x[4])}${pair(x)}</button>`)}</div>
  <div id="roomInfo" aria-live="polite">${facilityInfo()}</div></div>
- <div>${choices('campus',campuses.map(c=>c[0]),state.campus)}<div id="campusInfo" aria-live="polite">${campusInfo()}</div></div></div>`)
+ <div id="campusInfo" aria-live="polite">${campusInfo()}</div></div>`)
 }
 function mealList(){
  const day=state.meal
@@ -246,11 +247,6 @@ function meals(){
   </div>
  </div>`)
 }
-function kitchenView(){
- const i=state.campus,photo=kitchenPhotos[i],name=campuses[i][0]
- return `<figure>${photo?`<img src="assets/${photo}" alt="${tr('Bếp ăn tại ','Kitchen at ')+name}" loading="lazy">`:kitchenArt(i)}
-  <figcaption>${name}${photo?'':tr(' · Hình minh họa',' · Illustration')}</figcaption></figure>`
-}
 function kitchen(){
  return section('kitchen',`<div class="split">
   <div>${heading('kitchen')}
@@ -258,7 +254,7 @@ function kitchen(){
    ${choices('campus',campuses.map(c=>c[0]),state.campus)}
    <p>${tr('Khi tham quan, ba mẹ có thể trao đổi với nhà trường về thực đơn và nhu cầu ăn uống riêng của con.','During a visit, ask the campus team about this week’s dishes and your child’s dietary needs.')}</p>
   </div>
-  <div id="kitchenView" aria-live="polite">${kitchenView()}</div>
+  <div id="kitchenView" aria-live="polite">${schoolGallery('kitchen')}</div>
  </div>`,'tint')
 }
 
@@ -268,11 +264,6 @@ function bookPages(){
   return `<article class="spread" data-leaf="${i}"><div>${icon(['vuon','thu-vien','my-thuat','san-choi'][i])}<h3>${title}</h3><p>${lead}</p></div>
   <div>${map(items,([label,text])=>label?fold(label,'<p>'+text+'</p>'):'<p>'+text+'</p>')}</div></article>`
  })
-}
-function clubs(){
- const [,lead,items]=bookEntry(2)
- return section('clubs',`<div class="split"><div>${icon('am-nhac')}${heading('clubs')}<p>${lead}</p></div>
- <div>${map(items,([label,text])=>fold(label,'<p>'+text+'</p>'))}</div></div>`,'tint')
 }
 function syllabus(){
  return section('syllabus',`${heading('syllabus')}

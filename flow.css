@@ -373,17 +373,21 @@ dd{color:var(--text)}
 .explore button{font-size:14px;border-bottom:3px solid transparent;padding-bottom:8px}
 .explore button:hover,.explore [aria-pressed=true]{border-color:var(--sun)}
 .explore img{display:block;margin:0 auto 8px;width:42px;height:42px}
-.care{width:100%;height:auto;border-radius:22px}
 .focusRoom{display:flex;align-items:center;gap:22px;min-height:140px}
 .focusRoom h3{margin:0}
 .rooms,.domains{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px;margin:32px 0}
 .rooms{padding-left:20px}
 #campuses .split{align-items:start}
+@media(min-width:981px){
+ #campuses .split{grid-template-rows:auto 1fr;row-gap:0}
+ #campuses .choices{grid-column:2}
+ .campusMedia{grid-area:1/1/3/2}
+}
 /* Food guide and sample menu */
 .mealLayout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,90px);align-items:start}
 .foodStory{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;margin-top:clamp(24px,3vw,50px)}
 .foodStory:last-child svg{order:2}
-.foodStory svg,.course svg,#kitchenView :is(svg,img){display:block;width:100%}
+.foodStory svg,.course svg{display:block;width:100%}
 .foodStory h3,.menuSheet h3,.course h4{margin:0}
 .foodStory p,.course p{margin:6px 0 0}
 .menuSheet{
@@ -418,11 +422,7 @@ dd{color:var(--text)}
 .ingredient dd{font-weight:600;color:var(--ink);font-size:18px}
 .ingredient dl div+div{border-left:1px solid var(--linecolor)}
 .ingredient small{display:block;font-size:13px;line-height:1.5;color:var(--text)}
-#kitchenView figure{position:relative}
-#kitchenView :is(svg,img){border-radius:32px;aspect-ratio:620/384;object-fit:cover}
-#kitchenView figcaption{font-size:14px;text-align:center}
 @media(prefers-reduced-motion:no-preference){
- .course svg,#kitchenView figure{animation:schoolRise var(--reveal-time) var(--settle)}
  .foodStory svg{transition:rotate .32s var(--settle)}
  .foodStory:hover svg{rotate:-4deg}
  .kitchenSteam{animation:steamUp 2.1s ease-out 2}
@@ -466,8 +466,6 @@ dd{color:var(--text)}
 .bookNav .choices button{border:none;padding:10px 6px;border-radius:32px;line-height:1.35;font-size:14px}
 .bookNav button[aria-pressed=true]{color:var(--on)}
 .bookNav button[aria-pressed=false]:hover{background:var(--accent-wash)}
-#clubs .split{align-items:start}
-#clubs .spot{width:110px}
 @media(max-width:850px){
  .bookNav .choices{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;border-radius:28px}
  .bookNav .choices:before{width:calc(50% - 5px);height:calc(50% - 5px);translate:calc(var(--col,0)*100%) calc(var(--row,0)*100%)}
@@ -528,8 +526,8 @@ textarea{resize:vertical}
 }
 @media(max-width:980px){
  .split{grid-template-columns:1fr}
-
-
+ #campuses .split{row-gap:24px}
+ #campuses .choices{margin:0}
  .photo{aspect-ratio:1.8}
  #registration .split>div{position:static}
  .paper p{font-size:14px}
@@ -724,8 +722,6 @@ main>.chapter.tint:has(+.night):after{display:none}
 main>.chapter.tint+.chapter.night{--day-surface:var(--pale-sky)}
 main>.night+.night.tint:before{display:none}
 #safety{padding-bottom:clamp(44px,5vw,82px)}
-#jobs{padding-top:clamp(28px,3vw,54px)}
-#contact{padding-bottom:clamp(40px,4vw,80px)}
 .invite h2:after{margin-inline:auto}
 main>.chapter.night+.chapter.night{box-shadow:0 -1px var(--midnight)}
 /* Keep each riverside label on the solid end of the gradient. */

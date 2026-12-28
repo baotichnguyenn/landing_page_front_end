@@ -1,5 +1,5 @@
 // Trusted school catalogue and stable section IDs. Each pair is [vi, en].
-const [about, courses, admissions, sites, care, press, contacts] = school.PAGES.map(p => p.tabs)
+const [about, courses, admissions, sites, care, press] = school.PAGES.map(p => p.tabs)
 const { campuses, email, JOURNEY: stages } = school
 const staff = about[4].blocks
 // The safety policy covers all staff. Individual credentials override this list.
@@ -38,7 +38,7 @@ const catalogue = [
  ['home','Trang chủ','Home',['trust','why','day','team','news','about','gallery']],
  ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','syllabus','clubs','journey','meals','kitchen','safety']],
  ['tuyen-sinh','Đăng ký và học phí','Registration and fees',['registration','fees','offers']],
- ['ho-tro','Hỗ trợ','Support',['calendar','request','parents','contact','jobs']]
+ ['ho-tro','Hỗ trợ','Support',['calendar','request','parents']]
 ]
 // Footer links reuse the route IDs and translations below.
 const footerGroups=[
@@ -66,8 +66,7 @@ const titles={
  calendar:['Lịch năm học','School calendar'],
  request:['Đăng ký học thử và tư vấn','Trial days and enquiries'],
  parents:['Thông tin cho ba mẹ','Parent resources'],
- contact:['Liên hệ và góp ý','Contact and feedback'],
- jobs:['Tuyển dụng','Careers']
+ 'get-in-touch':['Liên hệ Columbus','Get in touch']
 }
 const reasons=[
  ['Ươm mầm công dân toàn cầu','Growing up with two languages','Con nghe và nói tiếng Anh qua bài hát, trò chơi và những câu chuyện trong lớp.','Children hear and use English in songs, games and classroom stories.'],
@@ -101,7 +100,9 @@ const legacy={
  'co-so':['campuses','campuses'],
  'suc-khoe':['safety','meals','health'],
  'tin-tuc':['news','gallery'],
- 'lien-he':['contact','jobs','contact']
+ 'lien-he':['get-in-touch','get-in-touch','get-in-touch'],
+ contact:['get-in-touch'],
+ jobs:['get-in-touch']
 }
 const zaloUrl=''
 

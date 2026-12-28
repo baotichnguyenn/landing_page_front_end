@@ -115,14 +115,5 @@ function parentInfo(){
  ${map(english?en.faq:school.FAQ,([q,a])=>fold(q,'<p>'+a+'</p>'))}${link('safety',pair(titles.safety))}`,'tint')
 }
 function support(){
- const jobs=contacts[1].jobs
- return calendar()+booking()+parentInfo()+
- section('contact',`${heading('contact')}<p>${tr('Liên hệ hợp tác hoặc phản ánh với nhà trường qua','For partnerships or concerns, contact')} <a href="mailto:${email}">${email}</a></p>
- <div class="split"><div>${contact(0)}</div><div>${contact(1)}</div></div>${link('safety',tr('Quy trình tiếp nhận phản ánh','Parent feedback policy'))}`)+
- section('jobs',`${heading('jobs')}${map(jobs,(j,i)=>{
-  const k=Math.floor(i/2)
-  const role=tr(j.title,['Preschool teacher','English teacher','Administrator'][k])
-  const jd=tr(j.jd,['Lead play-based learning with Cambridge Early Years and Reggio Emilia, observe development and work with families. A preschool education diploma or degree is required. Conversational English is preferred. Training and progression are offered.','Teach Cambridge English and coordinate with Vietnamese colleagues. A degree and preschool experience are required. TESOL or CELTA is an advantage. Training and holiday bonuses are offered.','Support reception, parent communication and school administration. A diploma or degree, communication and office software skills are required. Administrative experience is preferred. Salary is negotiable.'][k])
-  return fold(role+' · '+j.campus,`<p>${tr('Số lượng','Positions')} · ${j.count}<br>${tr('Hạn tuyển dụng','Deadline')} · ${j.deadline}</p><p>${jd}</p>`)
- })}`,'tint')
+ return calendar()+booking()+parentInfo()
 }

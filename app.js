@@ -86,6 +86,7 @@ function resolveRoute(){
  if(key==='discover')key='why'
  if(key==='schedule')key='day'
  if(key==='main')key='home'
+ if(key==='get-in-touch')return {page:state.page<0?3:state.page,key}
  const page=catalogue.findIndex(([id,,,ids])=>id===key||ids.includes(key))
  if(key==='health')return {page:1,key}
  if(key==='values')return {page:0,key}
@@ -221,6 +222,7 @@ function bindSteps(){
 }
 function render(force=false){
  closeMenu()
+ const previousCampus=state.campus
  const {page,key,index}=resolveRoute()
  const post=key==='article'?article(index):null
  const changed=force||page!==state.page||post||$('#article')
@@ -244,9 +246,9 @@ function render(force=false){
   bindRoster()
   bindDay()
   bindRiver()
- }else if(page===1){
+ }else if(page===1&&state.campus!==previousCampus){
   $('#campusInfo').innerHTML=campusInfo()
-  $('#kitchenView').innerHTML=kitchenView()
+  refreshCampusGalleries()
   pressed('campus',state.campus)
  }
  updateBook()
@@ -279,6 +281,10 @@ function setLocale(fromFooter=false){
 }
 function pressed(key,i){
  all('button[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset[key])===i))
+}
+function refreshCampusGalleries(){
+ $('#campusGallery').innerHTML=schoolGallery('campus')
+ $('#kitchenView').innerHTML=schoolGallery('kitchen')
 }
 const choicesMap={
  room:['dayBody',dayBody],campus:['campusInfo',campusInfo],age:['ageInfo',ageInfo],
@@ -322,11 +328,12 @@ document.addEventListener('click',event=>{
  }
  for(const [key,[id,body]] of Object.entries(choicesMap)){
   if(key in d){
+   if(key==='campus'&&state.campus===Number(d.campus))continue
    state[key]=Number(d[key])
    pressed(key,state[key])
    document.getElementById(id).innerHTML=body()
    if(key==='room')bindDay(true)
-   if(key==='campus')$('#kitchenView').innerHTML=kitchenView()
+   if(key==='campus')refreshCampusGalleries()
    if(key==='meal')$('#ingredientFacts').innerHTML=ingredientFacts()
   }
  }
