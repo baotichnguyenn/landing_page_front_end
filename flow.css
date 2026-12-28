@@ -33,16 +33,16 @@ nav{margin:auto;gap:1.3vw}
 .submenu a:hover,.submenu a:focus-visible{background:var(--wash);color:var(--ink)}
 #language{white-space:nowrap;min-height:44px;font-weight:400;font-size:14px}
 #language .selected{font-weight:600;text-decoration:underline;text-decoration-thickness:2px}
-#menu,[data-motion],.circle{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%}
+#menu,.circle{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%}
 #menu{display:none;font-size:22px}
 .primary{display:inline-flex;background:var(--action);color:var(--on);padding:14px 25px;min-height:48px;border-radius:40px;text-decoration:none;line-height:1.35;justify-content:center;text-align:center;gap:12px}
 header .primary{white-space:nowrap;padding:12px 22px;min-height:44px}
 .primary:hover,.night .primary:hover{color:white;background:#195ba4;transform:translateY(-2px)}
 .more{display:inline-block;padding:12px 0}
 .primary+.more{margin-left:24px}
-.circle,[data-motion]{border:1px solid var(--linecolor);margin:0 3px}
+.circle{border:1px solid var(--linecolor);margin:0 3px}
 .circle{font-size:20px}
-button.circle:enabled:hover,[data-motion]:hover{background:var(--panel)}
+button.circle:enabled:hover{background:var(--panel)}
 .wrap{width:min(calc(100% - var(--gutter)*2),1250px);margin:auto}
 .chapter{position:relative;isolation:isolate;padding-block:clamp(72px,8.5vw,155px)}
 .chapter.tint{background:var(--wash);padding-block:clamp(48px,5.4vw,92px)}
@@ -555,7 +555,6 @@ textarea{resize:vertical}
 .night .marquee img[src$="fahasa-t.png"]{filter:brightness(1.32)}
 .marquee figcaption{margin:16px auto 0;max-width:245px;font-size:15px;color:inherit;line-height:1.55;text-wrap:balance}
 @keyframes partnersFlow{to{transform:translateX(-100%)}}
-@media(hover:hover){.marquee:hover>div{animation-play-state:paused}}
 @media(max-width:760px){
 
  .marquee{--cell:clamp(172px,47vw,220px);padding-block:18px}
@@ -573,21 +572,7 @@ textarea{resize:vertical}
  .marquee>div{grid-template-columns:repeat(2,1fr)}
 }
 
-#pause{margin:0;border:0}
-#pause svg{width:22px;fill:currentColor}
-#pause:hover{background:var(--wash)}
 .marquee{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
-@media(max-width:760px){
- .riverside header{gap:2px}
- .riverside header :is(#pause,#menu){min-width:32px}
- .riverside header .primary{padding-inline:9px}
- .riverside .brand img{width:clamp(78px,26vw,146px)}
-}
-@media(max-width:370px){
- .riverside{--page-inset:2%}
- .riverside header{gap:0}
- .riverside header .primary{padding-inline:6px}
-}
 @media(prefers-reduced-motion:reduce){
  .marquee{mask-image:none}
 }

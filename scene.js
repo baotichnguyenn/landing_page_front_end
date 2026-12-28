@@ -294,7 +294,6 @@ const riverBoat = `<svg class="drawing boat" width="180" height="180" viewBox="0
 
 // Measure only after a layout change. Each route is in its own SVG coordinate
 // system, so convert to document pixels before interpolating across the joins.
-let refreshRiver=()=>{}
 let releaseRiver=()=>{}
 function bindRiver(){
  releaseRiver()
@@ -306,7 +305,7 @@ function bindRiver(){
   const points=Array.from({length:count+1},(_,i)=>path.getPointAtLength(length*i/count))
   return {path,points}
  })
- let legs=[],frame=0,frozen=null
+ let legs=[],frame=0
  const mix=(a,b,t)=>a+(b-a)*t
  const clamp=t=>Math.min(1,Math.max(0,t))
  function measure(){
@@ -346,7 +345,7 @@ function bindRiver(){
  }
  function paint(){
   frame=0
-  const y=preference.matches?0:frozen??scrollY
+  const y=preference.matches?0:scrollY
   const leg=legs.find(s=>s.end>=y)||legs.at(-1)
   const progress=clamp((y-leg.start)/(leg.end-leg.start))
   const target=leg.length*progress
@@ -365,24 +364,21 @@ function bindRiver(){
   boat.style.transform='translate3d('+x+'px,'+waterline+'px,0) scale('+scale+') translate(-90px,-157px)'
  }
  function onScroll(){
-  if(!frame&&!state.paused&&!preference.matches)frame=requestAnimationFrame(paint)
+  if(!frame&&!preference.matches)frame=requestAnimationFrame(paint)
  }
- refreshRiver=()=>{
-  frozen=state.paused?scrollY:null
-  paint()
- }
+ preference.addEventListener('change',paint)
  const observer=new ResizeObserver(measure)
  for(const {path} of courses)observer.observe(path.ownerSVGElement)
  observer.observe(document.querySelector('main'))
  window.addEventListener('resize',measure)
  window.addEventListener('scroll',onScroll,{passive:true})
  measure()
- refreshRiver()
  releaseRiver=()=>{
   cancelAnimationFrame(frame)
   observer.disconnect()
   window.removeEventListener('scroll',onScroll)
   window.removeEventListener('resize',measure)
-  refreshRiver=releaseRiver=()=>{}
+  preference.removeEventListener('change',paint)
+  releaseRiver=()=>{}
  }
 }

@@ -4,7 +4,7 @@ const preference=matchMedia('(prefers-reduced-motion: reduce)')
 const small=matchMedia('(max-width: 760px)')
 let english=false
 try{ english=localStorage.getItem('columbus-language')==='en' }catch{}
-const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,image:0,month:initialMonth,date:'',purpose:1,paused:preference.matches}
+const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,image:0,month:initialMonth,date:'',purpose:1}
 const destinations=[homepage,facilities,registration,support]
 // Limit travel to the free space on either side of the desktop navigation.
 const navbar=$('header')
@@ -39,7 +39,6 @@ function navigation(){
  <a href="#${id}" ${state.page===i?'aria-current="page"':''}>${tr(vi,en)}</a>
  <button data-toggle="${i}" aria-expanded="false" aria-controls="sub${i}" aria-label="${tr('Các mục','Sections')} · ${tr(vi,en)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
  <div class="submenu" id="sub${i}" hidden>${map(sections,key=>link(key,pair(titles[key]),''))}</div></div>`)}</nav>
- ${document.body.classList.contains('riverside')?'<button id="pause" data-motion></button>':''}
  <button id="language" aria-label="${tr('Switch to English','Đổi sang tiếng Việt')}"><span class="${english?'':'selected'}">VI</span> / <span class="${english?'selected':''}">EN</span></button>
  ${link('registration',tr('Tuyển sinh','Admissions'),'primary')}`
 }
@@ -51,15 +50,6 @@ function closeMenu(){
  collapse()
  $('#links')?.classList.remove('open')
  $('#menu')?.setAttribute('aria-expanded',false)
-}
-function motion(){
- document.body.classList.toggle('paused',state.paused||preference.matches)
- refreshRiver()
- all('[data-motion]').forEach(b=>{
-   b.hidden=preference.matches
-   b.innerHTML=state.paused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg>'
-   b.setAttribute('aria-label',state.paused?tr('Tiếp tục chuyển động','Resume motion'):tr('Tạm dừng chuyển động','Pause motion'))
- })
 }
 function updateBook(direction=0){
  if(!$('#book'))return
@@ -208,7 +198,6 @@ function render(force=false){
    if(!groups.has(parent))groups.set(parent,'info-'+groups.size)
    panel.setAttribute('name',groups.get(parent))
   }
-  motion()
   bindSteps()
   bindRoster()
   bindDay()
@@ -274,7 +263,6 @@ document.addEventListener('click',event=>{
  }
  closeMenu()
  if(el.id==='language'||el.id==='footLanguage')setLocale(el.id==='footLanguage')
- if('motion' in d){state.paused=!state.paused;motion()}
  if('grade' in d){
   state.room=Number(d.grade)
   pressed('room',state.room)
@@ -346,7 +334,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',event=>{
  if(event.target.id==='enquiry'){event.preventDefault();submitRequest(event.target)}
 })
-preference.addEventListener('change',()=>{state.paused=preference.matches;motion();updateBook()})
+preference.addEventListener('change',()=>updateBook())
 small.addEventListener('change',()=>updateBook())
 window.addEventListener('hashchange',()=>render())
 render()

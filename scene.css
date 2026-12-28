@@ -29,7 +29,6 @@ em svg{position:absolute;bottom:-.09em;left:1%;width:100%;height:.18em}
 .sail{transform-origin:90px 150px;animation:rock 5s ease-in-out infinite alternate}
 .clouds{animation:drift 14s ease-in-out infinite alternate}
 .flag{transform-box:fill-box;transform-origin:right;animation:flutter 2s ease-in-out infinite alternate}
-.paused *{animation-play-state:paused!important}
 @keyframes rock{from{transform:translateY(-5px) rotate(-4deg)}to{transform:translateY(5px) rotate(4deg)}}
 @keyframes drift{to{transform:translateX(28px)}}
 @keyframes flutter{to{transform:skewY(6deg)}}
