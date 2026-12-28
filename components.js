@@ -197,15 +197,55 @@ function campusSection(){
  <div>${choices('campus',campuses.map(c=>c[0]),state.campus)}<div id="campusInfo" aria-live="polite">${campusInfo()}</div></div></div>`)
 }
 function mealList(){
- return map(care[1].menu.rows,(r,i)=>`<div><h3>${tr(r.label,['Breakfast','Lunch','Afternoon meal','Afternoon snack'][i])}</h3><p>${english?en.meals[i][state.meal]:r.cells[state.meal].replace(/Dalat fresh milk|Vinamilk yogurt( Probi)?|Pineapple & carrot juice/g,'').replaceAll('\n\n','\n')}</p></div>`)
+ const day=state.meal
+ return map(care[1].menu.rows,(r,i)=>{
+  const dishes=english?en.meals[i][day]:r.cells[day].replace(/Dalat fresh milk|Vinamilk yogurt( Probi)?|Pineapple & carrot juice/g,'').split('\n').filter(Boolean).join(' · ')
+  return `<div class="course">${mealArt(menuHighlights[day].art[i])}
+   <div><h4>${tr(r.label,['Breakfast','Lunch','Afternoon meal','Afternoon snack'][i])}</h4><p>${dishes}</p></div>
+  </div>`
+ })
+}
+function ingredientFacts(){
+ const food=menuHighlights[state.meal]
+ const nutrients=[['carbs','Bột đường','Carbs'],['protein','Chất đạm','Protein'],['fat','Chất béo','Fat'],['fibre','Chất xơ','Fibre']]
+ return `<div class="foodWeight"><strong>${pair(food.name)} · ${food.grams} g</strong> <span>${food.kcal} kcal</span></div>
+ <dl>${map(nutrients,([key,vi,en])=>`<div><dt>${tr(vi,en)}</dt><dd>${food[key]} g</dd></div>`)}</dl>
+ <small>${tr('Giá trị tham khảo cho nguyên liệu tươi theo','Raw ingredient values from')} <a href="https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-fruits-vegetables-and-fish">FDA</a>. ${tr('Khẩu phần của trẻ và tổng dinh dưỡng của bữa ăn sẽ khác.','School portions and whole-meal totals will differ.')}</small>`
 }
 function meals(){
- return section('meals',`<div class="split"><div>${icon('nha-an')}${heading('meals')}
- <p>${tr(care[1].lead,'Nutrition specialists plan the menu. The school kitchen uses fresh ingredients of known origin and prepares food on the day it is served. Menus change weekly. Portions reflect age and individual needs, and families can review the menu.')}</p>
- ${map(care[1].blocks,(b,i)=>fold(tr(b.title,['Balanced portions','Starting solids'][i]),'<p>'+tr(b.text,['Meals include protein, fibre, fats, carbohydrates and vitamins.','Children starting solids can combine traditional porridge with baby-led weaning.'][i])+'</p>'))}</div>
- <div><h3>${tr('Thực đơn mẫu trong tuần','A sample week')}</h3>${choices('meal',english?['Mon','Tue','Wed','Thu','Fri']:care[1].menu.cols.slice(1),state.meal)}
- <div id="mealList" aria-live="polite">${mealList()}</div></div></div>`,'tint')
+ return section('meals',`<div class="mealLayout">
+  <div class="foodGuide">${heading('meals')}
+   <p>${tr(care[1].lead,'Nutrition specialists plan a new menu each week. Our kitchen prepares meals daily with fresh ingredients from known sources. Families can check the menu and discuss portions that suit their child’s age and needs.')}</p>
+   ${map(care[1].blocks,(b,i)=>`<div class="foodStory">${mealArt(i?'porridge':'plate')}
+    <div><h3>${tr(b.title,['Balanced portions','Starting solids'][i])}</h3>
+     <p>${tr(b.text,['Meals include protein, fibre, fats, carbohydrates and vitamins.','Children starting solids can combine traditional porridge with baby-led weaning.'][i])}</p></div>
+   </div>`)}
+  </div>
+  <div class="menuSheet"><h3>${tr('Thực đơn mẫu trong tuần','A sample week')}</h3>
+   ${choices('meal',english?['Mon','Tue','Wed','Thu','Fri']:care[1].menu.cols.slice(1),state.meal)}
+   <div id="mealList" aria-live="polite">${mealList()}</div>
+   <details class="ingredient" open><summary>${tr('Dinh dưỡng từng nguyên liệu','Ingredient nutrition')}</summary>
+    <div id="ingredientFacts" aria-live="polite">${ingredientFacts()}</div>
+   </details>
+  </div>
+ </div>`)
 }
+function kitchenView(){
+ const i=state.campus,photo=kitchenPhotos[i],name=campuses[i][0]
+ return `<figure>${photo?`<img src="assets/${photo}" alt="${tr('Bếp ăn tại ','Kitchen at ')+name}" loading="lazy">`:kitchenArt(i)}
+  <figcaption>${name}${photo?'':tr(' · Hình minh họa',' · Illustration')}</figcaption></figure>`
+}
+function kitchen(){
+ return section('kitchen',`<div class="split">
+  <div>${heading('kitchen')}
+   <p>${tr('Từ khâu chọn nguyên liệu đến khi chia phần, đội ngũ bếp chuẩn bị bữa ăn ngay tại trường mỗi ngày. Thực đơn thay đổi theo tuần.','From selecting ingredients to portioning lunch, the kitchen team prepares each day’s meals on site. The menu changes every week.')}</p>
+   ${choices('campus',campuses.map(c=>c[0]),state.campus)}
+   <p>${tr('Khi tham quan, ba mẹ có thể trao đổi với nhà trường về thực đơn và nhu cầu ăn uống riêng của con.','During a visit, ask the campus team about this week’s dishes and your child’s dietary needs.')}</p>
+  </div>
+  <div id="kitchenView" aria-live="polite">${kitchenView()}</div>
+ </div>`,'tint')
+}
+
 function bookPages(){
  return map(bookOrder,(_,i)=>{
   const [title,lead,items]=bookEntry(i)
@@ -248,7 +288,7 @@ function safety(){
  ${map(docs,(d,i)=>fold(tr(d.label,en.policies[i][0]),`<p>${tr(d.text,en.policies[i][1])}</p><a href="data:text/plain;charset=utf-8,${encodeURIComponent(d.text)}" download="Columbus-${i+1}-VI.txt">${tr('Tải văn bản','Download original in Vietnamese')}</a>`))}</div></div>`)
 }
 function facilities(){
- return campusSection()+meals()+syllabus()+journey()+safety()+invitation()
+ return campusSection()+syllabus()+journey()+meals()+kitchen()+safety()+invitation()
 }
 function table(cols,rows){
  return `<div class="scroll" tabindex="0" role="region" aria-label="${cols[1]}"><table><thead><tr>${map(cols,c=>'<th scope="col">'+c+'</th>')}</tr></thead><tbody>${map(rows,r=>'<tr>'+map(r,(c,i)=>'<td data-heading="'+cols[i]+'">'+c+'</td>')+'</tr>')}</tbody></table></div>`

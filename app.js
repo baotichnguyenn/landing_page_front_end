@@ -162,6 +162,7 @@ function render(force=false){
   bindRiver()
  }else if(page===1){
   $('#campusInfo').innerHTML=campusInfo()
+  $('#kitchenView').innerHTML=kitchenView()
   pressed('campus',state.campus)
  }
  updateBook()
@@ -180,11 +181,13 @@ function setLocale(fromFooter=false){
  const offset=nearest?.getBoundingClientRect().top
  const data=$('#enquiry')?new FormData($('#enquiry')):null
  const expanded=all('.footToggle').map(el=>el.getAttribute('aria-expanded'))
- const folds=all('main details').map(x=>x.open)
+ const folds=all('main>section').map(section=>Array.from(section.querySelectorAll('details'),x=>x.open))
  english=!english
  try{localStorage.setItem('columbus-language',english?'en':'vi')}catch{}
  render(true)
- all('main details').forEach((x,i)=>x.open=!!folds[i])
+ all('main>section').forEach((section,i)=>{
+  section.querySelectorAll('details').forEach((x,j)=>x.open=folds[i]?.[j]??x.open)
+ })
  if(data)for(const [k,v] of data)$('#enquiry').elements[k].value=v
  all('.footToggle').forEach((el,i)=>el.setAttribute('aria-expanded',expanded[i]))
  $(fromFooter?'#footLanguage':'#language').focus({preventScroll:true})
@@ -242,6 +245,8 @@ document.addEventListener('click',event=>{
    pressed(key,state[key])
    document.getElementById(id).innerHTML=body()
    if(key==='room')bindDay(true)
+   if(key==='campus')$('#kitchenView').innerHTML=kitchenView()
+   if(key==='meal')$('#ingredientFacts').innerHTML=ingredientFacts()
   }
  }
  if('image' in d){

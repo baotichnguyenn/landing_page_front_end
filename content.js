@@ -29,7 +29,7 @@ const classes = courses[5].schedule.classes
 const year = admissions[2].calendar
 const catalogue = [
  ['home','Trang chủ','Home',['trust','why','day','team','news','about','gallery']],
- ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','meals','syllabus','journey','safety']],
+ ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','syllabus','journey','meals','kitchen','safety']],
  ['tuyen-sinh','Đăng ký và học phí','Registration and fees',['registration','fees','offers']],
  ['ho-tro','Hỗ trợ','Support',['calendar','request','parents','contact','jobs']]
 ]
@@ -47,6 +47,7 @@ const titles={
  about:['Về Columbus School','About Columbus School'],
  gallery:['Khoảnh khắc ở trường','School photo album'],
  campuses:['Không gian khám phá','Explore our campuses'],
+ kitchen:['Bếp ăn tại trường','Kitchen facilities'],
  meals:['Bữa ăn và an toàn thực phẩm','Meals and food safety'],
  syllabus:['Chương trình học','Inside the curriculum'],
  journey:['Con học gì ở mỗi độ tuổi?','How learning changes with age'],
@@ -187,3 +188,14 @@ function bookEntry(index){
    return separator>0&&separator<70?[clean.slice(0,separator),clean.slice(separator+2)]:['',clean]
  })]
 }
+
+// FDA raw produce reference weights, independent of the school's serving sizes.
+// https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-fruits-vegetables-and-fish
+const menuHighlights=[
+ {name:['Bắp cải xanh','Green cabbage'],grams:84,kcal:25,carbs:5,protein:1,fat:0,fibre:2,art:['noodles','chicken','pasta','milk']},
+ {name:['Đậu cô ve','Green beans'],grams:83,kcal:20,carbs:5,protein:1,fat:0,fibre:3,art:['fishSoup','stew','bun','yoghurt']},
+ {name:['Chuối','Banana'],grams:126,kcal:110,carbs:30,protein:1,fat:0,fibre:3,art:['soup','burger','rice','milk']},
+ {name:['Súp lơ trắng','Cauliflower'],grams:99,kcal:25,carbs:5,protein:2,fat:0,fibre:2,art:['noodles','stew','melon','juice']},
+ {name:['Táo','Apple'],grams:242,kcal:130,carbs:34,protein:1,fat:0,fibre:5,art:['soup','fish','donut','yoghurt']}
+]
+const kitchenPhotos=[null,null] // Sun Ancora, D’Capitale. Use filenames from assets/.

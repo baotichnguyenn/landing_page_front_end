@@ -231,6 +231,24 @@ await check('Printable syllabus link', "!!document.querySelector('a[href=\"sylla
 await go('co-so/1')
 await js("all('[data-zone]')[1].click();all('[data-meal]')[2].click();all('[data-age]')[2].click()")
 await check('Second campus, library and menu',"state.campus===1&&$('#roomInfo').textContent.includes('Library')&&$('#mealList').textContent.includes('Shrimp')&&state.age===2")
+await check('Dining follows the curriculum and precedes safety',"!!$('#journey + #meals + #kitchen + #safety')&&all('.foodStory svg').length===2")
+await check('All five illustrated menus match the ingredient data',`all('[data-meal]').every((button,i)=>{
+ button.click()
+ const food=menuHighlights[i]
+ return state.meal===i&&all('#mealList .course svg').length===4&&$('#ingredientFacts').textContent.includes(pair(food.name))&&all('.ingredient dd').every((v,k)=>v.textContent===food[['carbs','protein','fat','fibre'][k]]+' g')
+})`)
+await js("$('.ingredient summary').click();all('[data-meal]')[0].click()")
+await check('Nutrition stays collapsed across days',"!$('.ingredient').open&&$('#ingredientFacts').textContent.includes('Green cabbage')")
+await js("$('.ingredient summary').click();$('#language').click()")
+await check('Nutrition translates and remains open', "$('.ingredient').open&&$('#ingredientFacts').textContent.includes('Bắp cải xanh')")
+await js("$('#language').click()")
+await check('Campus selectors share the selected kitchen',`[0,1].every(i=>{
+ all('#kitchen [data-campus]')[i].click()
+ return state.campus===i&&$('#kitchenView figcaption').textContent.includes(campuses[i][0])&&all('#campuses [data-campus]')[i].getAttribute('aria-pressed')==='true'
+})`)
+await js("all('#campuses button[data-campus]')[0].click()")
+await check('Explorer also updates kitchen', "$('#kitchenView figcaption').textContent.includes(campuses[0][0])&&$('#kitchen [data-campus]').getAttribute('aria-pressed')==='true'")
+await js("all('#campuses button[data-campus]')[1].click();all('[data-meal]')[2].click()")
 await shot('facilities',1440,.58)
 await go('tuyen-sinh')
 await check('Fee sources',"all('#fees table').length===7&&$('#fees').textContent.includes('156.000.000')&&$('#registration').textContent.includes('non-refundable')")

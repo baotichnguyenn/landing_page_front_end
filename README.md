@@ -77,7 +77,7 @@ Adjust the staged paths to include all changed translations, scripts and approve
 | Hash | Content | Implementation |
 |---|---|---|
 | #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js |
-| #co-so | Campus explorer, food, syllabus, milestones, health | components.js, print.mjs |
+| #co-so | Campus explorer, syllabus, milestones, meals, kitchens, health | components.js, dining-art.js, print.mjs |
 | #tuyen-sinh | Admissions steps, regulations, fees, discounts | components.js |
 | #ho-tro | Calendar, trial or visit request, FAQ, contacts, vacancies | booking.js |
 | #bai-viet/N | Eight original articles, zero-based index | app.js, components.js |
@@ -99,6 +99,12 @@ Use trusted editorial inputs. These modules are local JavaScript, with text inte
 | Calendar | school.js tuyen-sinh tab 2 calendar.months and events. Each month contains a year, one-based month and marks keyed by day. Mark public and holiday for closures. Event and trip are informational. Update en.events in the same term order. Revise year labels and the browser-test dates for a new academic year. |
 | Forms | booking.js and content.js purposes. Change the destination in school.js email. Only the language preference uses local storage. No bookings are saved on a server. |
 | Appearance | style.css holds brand tokens, fonts and footer. flow.css holds layout, interaction states and responsive rules. scene.css and scene.js control the river and its landmarks. The footer in components.js uses harbour() in scene.js, with contact menu behavior in footer-controls.js. Edit footerGroups in content.js to change the Explore and Admissions links. Each key uses the existing route and bilingual titles. Both campus addresses, phone numbers and maps come from the shared school catalogue. At 680px and below the three groups expand individually. The riverPlan in components.js pairs each homepage section with an optional class crossing. The boat follows the data-voyage SVG paths in scene.js. Keep their document order aligned with the banks and bends. The first stop is in the hero. The six labels and age ranges come from the class schedules in school.js. |
+
+## Meals and kitchen photos
+
+The weekday buttons at `#meals` use Monday through Friday order. Update the menu in `school.js` under `suc-khoe` and the corresponding `en.meals` rows in `english.js`. In `content.js`, each `menuHighlights` entry lists four illustration keys in meal order and a featured raw ingredient. The reference weight, energy and nutrient amounts come from the [FDA produce charts](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-fruits-vegetables-and-fish). These figures describe only the stated raw weight. Whole-meal totals would require portion and recipe data from the school.
+
+Save approved kitchen photos in `assets/` with lowercase names such as `kitchen-ancora.webp` and `kitchen-capitale.webp`. Aim for a landscape crop near 620 × 384. Set the filenames in `kitchenPhotos` in `content.js`, Sun Ancora first and D’Capitale second. Each null entry uses its illustrated placeholder from `dining-art.js`. Rebuild and check both campus buttons at `#kitchen` in both languages.
 
 ## Checks
 
