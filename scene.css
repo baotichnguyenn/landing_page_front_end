@@ -118,3 +118,45 @@ main .chapter:is(.riverLeft,.riverRight){background:transparent;padding-block:cl
 /* One non-interactive boat travels across all the SVGs, including the footer. */
 .boat{position:absolute;z-index:2;left:0;top:0;overflow:visible;transform-origin:0 0;will-change:transform;pointer-events:none}
 .riverside main>.hero{animation:none}
+
+/* Keep the river outlet centred on the bank at 1336 / 1440. */
+.heroPhotos{display:flex;align-items:center;justify-content:center;gap:3%;pointer-events:none}
+.heroPhotos img{
+ display:block;width:44%;aspect-ratio:1.38;height:auto;object-fit:cover;
+ border:clamp(4px,.55vw,10px) solid #fffdf6;border-radius:9%;
+ box-shadow:0 6px 18px #142f591f;rotate:-5deg
+}
+.heroPhotos img+img{rotate:5deg}
+@media(min-width:761px){
+ .hero{height:calc(var(--head) + 39vw + 46px)}
+ .valley{width:76%;left:22.2667%;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 98%,transparent)}
+ .hero .intro{margin-left:20.53%;width:79%;padding-top:calc(var(--head) + 3vw)}
+ .hero h1{font-size:4.65vw}
+ .hero .intro p{margin:1.2vw auto}
+ .hero .landing{left:43%;bottom:.7vw}
+ .hero .landmark{width:5.32vw}
+ .heroPhotos{position:absolute;top:var(--head);bottom:0;left:3%;width:26%;flex-direction:column;gap:0}
+ .heroPhotos img{width:87%;align-self:flex-start;aspect-ratio:1.28}
+ .heroPhotos img+img{align-self:flex-end;margin-top:-5%}
+}
+@media(max-width:760px){
+ .hero{height:auto;padding-bottom:53vw}
+ .hero .intro{padding-top:calc(var(--head) + 24px)}
+ .hero .intro h1{font-size:clamp(39px,10vw,52px)}
+ .hero .intro p{margin:16px auto}
+ .heroPhotos{position:relative;z-index:1;width:93%;margin:26px auto 0;max-width:460px}
+}
+@media(min-width:761px){
+ /* Ease the narrower river mouth into the full-width bank. */
+ #trust .bank{clip-path:inset(2vw 0 0)}
+ .hero:after{
+  content:"";position:absolute;top:100%;left:88.6111%;width:8.3333%;height:calc(2vw + 1px);
+  background:linear-gradient(115deg,var(--shallows) 16%,transparent 17%),
+             linear-gradient(245deg,var(--shallows) 16%,transparent 17%),var(--stream);
+  clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);pointer-events:none
+ }
+}
+@media(min-width:761px) and (max-width:1000px){
+ .hero .landing strong{font-size:20px}
+ .hero .landing{bottom:0}
+}

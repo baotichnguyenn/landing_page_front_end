@@ -75,6 +75,7 @@ function hero(){
  <div class="intro"><h1>${tr('Hành trình','A journey of')} <em>${tr('hạnh phúc','joy')}<svg viewBox="0 0 345 17" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14Q126 -4 337 9Q348 10 336 13Q160 6 6 17Z" fill="#ffc229"/></svg></em></h1>
  <p>${tr('Trường Mầm non Columbus School · Hà Nội','Columbus School · Preschool in Hanoi')}</p>
  ${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))}</div>
+ <div class="heroPhotos">${map(homePhotos,([file,...alt])=>`<img src="assets/${file}" alt="${pair(alt)}" width="960" height="720">`)}</div>
  ${landing(0)}</section>`
 }
 function trust(){

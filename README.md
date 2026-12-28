@@ -100,6 +100,10 @@ Use trusted editorial inputs. These modules are local JavaScript, with text inte
 | Forms | booking.js and content.js purposes. Change the destination in school.js email. Only the language preference uses local storage. No bookings are saved on a server. |
 | Appearance | style.css holds brand tokens, fonts and footer. flow.css holds layout, interaction states and responsive rules. scene.css and scene.js control the river and its landmarks. The footer in components.js uses harbour() in scene.js, with contact menu behavior in footer-controls.js. Edit footerGroups in content.js to change the Explore and Admissions links. Each key uses the existing route and bilingual titles. Both campus addresses, phone numbers and maps come from the shared school catalogue. At 680px and below the three groups expand individually. The riverPlan in components.js pairs each homepage section with an optional class crossing. The boat follows the data-voyage SVG paths in scene.js. Keep their document order aligned with the banks and bends. The first stop is in the hero. The six labels and age ranges come from the class schedules in school.js. |
 
+## Homepage photographs
+
+Replace the two entries in `homePhotos` in `content.js` with approved photos and Vietnamese and English descriptions. Save landscape images with centred subjects as `assets/home-1.webp` and `assets/home-2.webp`. Use just the filename in each entry. The initial photos are shared gallery placeholders. Rebuild with `node build.mjs`.
+
 ## Meals and kitchen photos
 
 The weekday buttons at `#meals` use Monday through Friday order. Update the menu in `school.js` under `suc-khoe` and the corresponding `en.meals` rows in `english.js`. In `content.js`, each `menuHighlights` entry lists four illustration keys in meal order and a featured raw ingredient. The reference weight, energy and nutrient amounts come from the [FDA produce charts](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-fruits-vegetables-and-fish). These figures describe only the stated raw weight. Whole-meal totals would require portion and recipe data from the school.

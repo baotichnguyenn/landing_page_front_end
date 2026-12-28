@@ -202,3 +202,9 @@ const menuHighlights=[
  {name:['Táo','Apple'],grams:242,kcal:130,carbs:34,protein:1,fat:0,fibre:5,art:['soup','fish','donut','yoghurt']}
 ]
 const kitchenPhotos=[null,null] // Sun Ancora, D’Capitale. Use filenames from assets/.
+
+// Filename and Vietnamese / English descriptions for the two homepage prints.
+const homePhotos=[
+ ["hero-kids-run.webp","Các con chạy trên sân cỏ","Children running on the grass"],
+ ["hero-classroom.webp","Hoạt động trong lớp học","Classroom activity"]
+]

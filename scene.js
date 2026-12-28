@@ -299,7 +299,7 @@ function bindRiver(){
  const clamp=t=>Math.min(1,Math.max(0,t))
  function measure(){
   const unit=document.documentElement.clientWidth/1440
-  const startSize=unit*(innerWidth<=600?1.56:1.01)
+  const startSize=document.querySelector(".valley").getBoundingClientRect().width/1440*(innerWidth<=600?1.56:1.01)
   const bankSize=Math.min(.63,Math.max(.155,unit*.51))
   const footerSize=Math.max(.145,unit*.27)
   legs=courses.map(({path,points})=>{
