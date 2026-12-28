@@ -312,7 +312,7 @@ function registration(){
  const steps=english?en.steps:admissions[3].blocks[0].steps.map(x=>[x.lead,x.rest.replace(/^ — /,'')])
  return section('registration',`<div class="split"><div>${pageHeading('registration','✏️')}<p>${tr(admissions[3].blocks[1].text,'Children from 6 months to 6 years can join throughout the year when a class has space.')}</p>
  ${requestLink(1,tr('Đăng ký học thử','Request a trial day'))}${fold(tr('Quy chế tuyển sinh','Admissions conditions'),'<ul>'+map(admissions[3].blocks[1].steps,(x,i)=>'<li>'+tr(x.rest,conditions[i])+'</li>')+'</ul>')}</div>
- <ol class="steps">${map(steps,([label,body])=>`<li><h3>${label}</h3><p>${body}</p></li>`)}</ol></div>`,'tint')+
+ <div class="stepWindow"><ol class="steps">${map(steps,([label,body])=>`<li><h3>${label}</h3><p>${body}</p></li>`)}</ol></div></div>`,'tint')+
  section('fees',`${heading('fees')}<p>2026 – 2027 · VND</p><p>${tr(admissions[1].lead,'Tuition is shown by module and for the year. Check the additional charges and discount conditions with your campus.')}</p>${feeTables()}${requestLink(2)}`)+
  section('offers',`${heading('offers')}<p>${tr(admissions[0].lead,'For families completing enrolment during the 2026–2027 intake. Confirm eligibility with your campus.')}</p>
  ${map(admissions[0].blocks,(b,i)=>fold(tr(b.title,en.offers[i][0]),'<p>'+tr(b.text,en.offers[i][1])+'</p>'))}${link('parents',pair(titles.parents))}`,'tint')+invitation()

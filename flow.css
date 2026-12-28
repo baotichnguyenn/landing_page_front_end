@@ -75,19 +75,15 @@ main:has(> :is(#campuses,#registration,#calendar)){
  & .calendarGrid button:enabled:not([aria-pressed=true]):hover{box-shadow:inset 0 0 0 3px var(--page-accent)}
  @media(prefers-reduced-motion:no-preference){
   & h1 span{animation:schoolTilt 680ms var(--settle)}
-  & :is(.focusRoom,#campusInfo,.calendarGrid,.steps li){
+  & :is(.focusRoom,#campusInfo,.calendarGrid){
    animation:schoolRise var(--reveal-time) var(--settle) backwards
   }
-  & .steps li:nth-child(2){animation-delay:70ms}
-  & .steps li:nth-child(3){animation-delay:140ms}
-  & .steps li:nth-child(n+4){animation-delay:210ms}
-  & :is(.explore img,.calendarGrid button), & .steps li:before, & summary:after{
+  & :is(.explore img,.calendarGrid button), & summary:after{
    transition:translate var(--response-time) var(--settle),rotate var(--response-time) var(--settle)
   }
   & .explore button:is(:hover,:focus-visible,[aria-pressed=true]) img{translate:0 -4px;rotate:-6deg}
   & summary:is(:hover,:focus-visible):after{rotate:12deg}
   & .calendarGrid button:enabled:is(:hover,:focus-visible){translate:0 -2px}
-  & .steps li:hover:before{rotate:-8deg;translate:0 -3px}
   @supports(animation-timeline:view()){
    & .chapter h2:after{
     transform-origin:left;animation:schoolStroke linear both;
@@ -115,8 +111,6 @@ main>.chapter:first-child:is(#campuses,#registration,#calendar){
 .rooms li::marker{color:#2099b2}
 .rooms li:nth-child(3n+2)::marker{color:#ed9c25}
 .rooms li:nth-child(3n)::marker{color:#52ae84}
-.steps li:nth-child(3n+2):before{background:#a8e8ef}
-.steps li:nth-child(3n):before{background:#bdeacc}
 .calendarGrid b{color:var(--ink);background:color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;padding:5px 0}
 .photo{display:block;width:100%;height:auto;object-fit:cover;aspect-ratio:1.2;border-radius:46% 54% 41% 59% / 50% 44% 56% 50%}
 figure,dl,dd{margin:0}
@@ -142,9 +136,40 @@ main details p{margin-top:0}
 
 
 
+/* The page supplies the scroll distance. The list never traps wheel or touch input. */
 #registration .split{align-items:start}
-.steps{list-style:none;padding:0;position:relative}
-.steps li:not(:last-child):after{content:"";border-left:2px dashed #79b3cf;position:absolute;left:29px;top:50%;height:100%;z-index:-1}
+#registration .stepStage{position:sticky;top:calc(var(--head) + 12px)}
+#registration .wrap:after{content:"";display:block;height:var(--step-travel,0px)}
+.stepWindow{min-height:0}
+.stepStage .stepWindow{
+ height:var(--step-height);overflow:clip;
+ mask-image:linear-gradient(transparent,#000 12px,#000 calc(100% - 12px),transparent)
+}
+.steps{list-style:none;margin:0;padding:14px 0;position:relative;isolation:isolate;counter-reset:step;--badge:clamp(40px,5svh,54px)}
+.steps li{position:relative;padding:14px 16px 14px calc(var(--badge) + 32px);counter-increment:step;border-radius:22px}
+.steps li:before{
+ content:counter(step);font:600 20px Be;display:grid;place-items:center;position:absolute;top:14px;left:12px;
+ width:var(--badge);height:var(--badge);background:#0d2c7c;color:white;border-radius:50%
+}
+.steps li:not(:last-child):after{content:"";border-left:2px dashed #79b3cf;position:absolute;left:calc(11px + var(--badge)/2);top:30px;height:100%;z-index:-1}
+.steps li[aria-current]{background:color-mix(in srgb,var(--sun) 15%,transparent)}
+.steps li[aria-current]:before{box-shadow:0 0 0 5px #ffc22966}
+.steps h3{margin:0}
+.steps p{margin:4px 0 0;font-size:15px;line-height:1.5}
+@media(prefers-reduced-motion:no-preference){
+ .steps li{transition:background-color .24s}
+}
+@media(max-width:980px){
+ #registration .split{gap:10px}
+ #registration h1{font-size:clamp(27px,6vw,38px);margin-bottom:8px}
+ #registration .split>div:first-child p{font-size:14px;line-height:1.45;margin:8px 0 12px}
+ #registration summary{padding:8px 0}
+ .steps li{padding:12px 9px 12px 62px}
+ .steps li:before{left:7px}
+ .steps li:not(:last-child):after{left:calc(6px + var(--badge)/2)}
+ .steps h3{font-size:17px}
+ .steps p{font-size:14px}
+}
 
 .events>div{border-bottom:1px solid var(--linecolor);padding:18px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* Size the team against the stable viewport, allowing extra room for large text. */
@@ -413,12 +438,7 @@ th{background:var(--action);color:var(--on)}
 td:first-child{font-weight:600}
 #fees td:first-child,#fees th:first-child{min-width:48px}
 #fees .primary{margin-top:24px}
-.steps{counter-reset:step}
-.steps li{position:relative;padding:6px 0 24px 82px;counter-increment:step}
-.steps li:before{content:counter(step);font:26px Lora;display:grid;place-items:center;position:absolute;top:0;left:0;width:58px;height:58px;background:#ffdb80;color:#0d2c7c;border-radius:50%}
-.steps li:not(:last-child):after{top:16px}
-.steps h3{margin:0}
-.steps p{margin:6px 0}
+
 .planner,form{border-radius:26px;padding:clamp(18px,2.5vw,42px);background:var(--panel);border:1px solid var(--linecolor)}
 .planner .between{margin:0 0 14px}
 .planner h3{margin:0;font-size:18px;text-align:center}
@@ -497,9 +517,7 @@ textarea{resize:vertical}
  .calendarGrid{gap:2px}
  .calendarGrid button{font-size:14px}
  .planner{padding:12px}
- .steps li{padding-left:60px}
- .steps li:before{width:42px;height:42px;font-size:22px}
- .steps li:not(:last-child):after{left:20px}
+
  #album img,.photo{aspect-ratio:1.32}
  #gallery .between{align-items:start}
  .domains{grid-template-columns:1fr}

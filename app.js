@@ -146,6 +146,48 @@ function bindRoster(){
  update()
 }
 
+let releaseSteps=()=>{}
+function bindSteps(){
+ releaseSteps()
+ const stage=$('#registration .split')
+ if(!stage)return
+ const intro=stage.firstElementChild,list=$('.steps'),items=all('.steps li')
+ const wrap=stage.parentElement
+ let travel=0,overflow=0,top=0,active=-1
+ function paint(){
+  const progress=travel?Math.max(0,Math.min(1,(top-wrap.getBoundingClientRect().top)/travel)):0
+  list.style.translate='0 '+(-overflow*progress)+'px'
+  const next=travel?Math.round(progress*(items.length-1)):-1
+  if(next===active)return
+  items[active]?.removeAttribute('aria-current')
+  items[next]?.setAttribute('aria-current','step')
+  active=next
+ }
+ function measure(){
+  top=$('header').offsetHeight+12
+  const stacked=matchMedia('(max-width:980px)').matches
+  const available=Math.min(innerHeight*.8,innerHeight-top-12)
+  const height=available-(stacked?intro.offsetHeight+10:0)
+  const pin=height>=170&&intro.offsetHeight<=available
+  overflow=pin?Math.max(0,list.offsetHeight-height):0
+  travel=pin?Math.max(overflow,list.offsetHeight*.65):0
+  stage.classList.toggle('stepStage',pin)
+  stage.style.setProperty('--step-height',Math.min(list.offsetHeight,height)+'px')
+  wrap.style.setProperty('--step-travel',travel+'px')
+  paint()
+ }
+ const observer=new ResizeObserver(measure)
+ observer.observe(intro)
+ observer.observe(list)
+ window.addEventListener('resize',measure)
+ window.addEventListener('scroll',paint,{passive:true})
+ releaseSteps=()=>{
+  observer.disconnect()
+  window.removeEventListener('resize',measure)
+  window.removeEventListener('scroll',paint)
+ }
+ measure()
+}
 function render(force=false){
  closeMenu()
  const {page,key,index}=resolveRoute()
@@ -167,6 +209,7 @@ function render(force=false){
    panel.setAttribute('name',groups.get(parent))
   }
   motion()
+  bindSteps()
   bindRoster()
   bindDay()
   bindRiver()
