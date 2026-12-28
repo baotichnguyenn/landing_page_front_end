@@ -195,7 +195,7 @@ function homepage(){
   return view()+bend(grade,riverSections.get(id),from,to)
  })
 }
-const pageHeading=(id,symbol)=>`<h1>${pair(titles[id])} <span aria-hidden="true">${symbol}</span></h1>`
+const pageHeading=(id,symbol)=>`<h1><span aria-hidden="true">${symbol}</span> ${pair(titles[id])}</h1>`
 
 function facilityInfo(){
  const x=zones[state.zone]
