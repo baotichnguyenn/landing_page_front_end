@@ -121,11 +121,20 @@ function day(){
 
 function teamDirectory(){
  const people=teachersForCampus(state.campus)
- return `<dl class="roster">${map(people,person=>`<div class="teacher">
-  <dt><span class="portrait"><img src="assets/${person.portrait||person.slotId+'.svg'}" alt="" width="300" height="300" loading="lazy"></span>
-   <span class="teacherName">${person.title}</span></dt>
-  <dd>${tr(person.role,en.roles[staff.indexOf(person)])}</dd>
- </div>`)}</dl>`
+ return `<dl class="roster">${map(people,person=>{
+  const details=person.credentials?.length?person.credentials:staffCertifications
+  const label=person.credentials?.length?tr('Bằng cấp và chứng chỉ','Qualifications'):tr('Chứng chỉ đội ngũ','Staff certifications')
+  return `<div class="teacher">
+   <dt><button class="profile" aria-expanded="false" aria-controls="details-${person.slotId}" aria-label="${person.title} · ${label}">
+    <span class="portrait"><img src="assets/${person.portrait||person.slotId+'.svg'}" alt="" width="300" height="300" loading="lazy"><span class="profileMark" aria-hidden="true"></span></span>
+    <span class="teacherName">${person.title}</span>
+   </button></dt>
+   <dd class="teacherRole">${tr(person.role,en.roles[staff.indexOf(person)])}</dd>
+   <dd class="profileInfo" id="details-${person.slotId}" hidden>
+    <strong>${label}</strong><ul>${map(details,item=>`<li>${pair(item)}</li>`)}</ul>
+   </dd>
+  </div>`
+ })}</dl>`
 }
 function team(){
  const step=(direction,label)=>`<button type="button" class="circle" data-staff-step="${direction}" aria-controls="teamDirectory" aria-label="${label}" hidden>${direction<0?'←':'→'}</button>`

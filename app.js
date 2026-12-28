@@ -98,13 +98,55 @@ function metadata(title){
  $('meta[name="description"]').content=title+' · '+tr('Trường Mầm non Columbus School tại Hà Nội. Chương trình học, học phí và lịch học thử.','Columbus School in Hanoi. Explore preschool learning, tuition and trial days.')
  $('.skip').textContent=tr('Đến nội dung','Skip to content')
 }
+// Expand towards the roomier end of the row, leaving the portrait in place.
+let activeTeacher=null,profilePinned=false
+function closeProfile(){
+ if(!activeTeacher)return
+ activeTeacher.querySelector('.profile').setAttribute('aria-expanded','false')
+ activeTeacher.querySelector('.profileInfo').hidden=true
+ activeTeacher=null
+ profilePinned=false
+}
+function showProfile(card,pin){
+ if(activeTeacher!==card){
+  closeProfile()
+  const row=card.closest('#teamDirectory').getBoundingClientRect()
+  const box=card.getBoundingClientRect()
+  const left=box.left-row.left,right=row.right-box.right
+  card.classList.toggle('openLeft',left>right)
+  const stride=box.width+parseFloat(getComputedStyle(card.parentElement).columnGap)
+  card.style.setProperty('--detail-width',Math.min(stride,Math.floor(Math.max(left,right)))+'px')
+  card.querySelector('.profile').setAttribute('aria-expanded','true')
+  card.querySelector('.profileInfo').hidden=false
+  activeTeacher=card
+ }
+ profilePinned=pin
+}
+document.addEventListener('click',event=>{
+ const card=event.target.closest('.teacher')
+ if(!card||card===activeTeacher&&profilePinned)closeProfile()
+ else showProfile(card,true)
+})
+document.addEventListener('focusin',event=>{
+ if(activeTeacher&&!activeTeacher.contains(event.target))closeProfile()
+})
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')closeProfile()
+})
 let rosterObserver
 function bindRoster(){
+ closeProfile()
  rosterObserver?.disconnect()
  const view=$('#teamDirectory')
  if(!view)return
  const [prev,next]=all('[data-staff-step]')
  const cards=view.querySelectorAll('.teacher')
+ for(const card of cards){
+  card.onpointerenter=e=>{
+   if(e.pointerType==='mouse'&&!profilePinned)showProfile(card,false)
+  }
+  card.onpointerleave=()=>{if(activeTeacher===card&&!profilePinned)closeProfile()}
+ }
  function update(){
   const end=view.scrollWidth-view.clientWidth
   prev.hidden=next.hidden=end<=1
@@ -127,9 +169,9 @@ function bindRoster(){
   event.preventDefault()
   move(event.key==='ArrowLeft'?-1:1)
  }
- view.onscroll=update
+ view.onscroll=()=>{closeProfile();update()}
  view.scrollLeft=0
- rosterObserver=new ResizeObserver(update)
+ rosterObserver=new ResizeObserver(()=>{closeProfile();update()})
  rosterObserver.observe(view)
  if(cards.length)rosterObserver.observe(cards[0])
  update()

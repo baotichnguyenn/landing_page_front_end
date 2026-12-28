@@ -46,6 +46,8 @@ Staff stay in one row. When the portraits exceed the available width, visitors c
 
 To move a teacher, update `campusId` on their record in `school.js` under `gioi-thieu`, tab 4. Use `0` for Sun Ancora or `1` for D’Capitale, following the order in `school.campuses`. Keep records in the same order so the English roles remain aligned. Rebuild and check both options in both languages.
 
+The side panel uses shared certifications from the school safety policy. For individual qualifications, add a `credentials` array of Vietnamese and English text pairs to the teacher’s record in `school.js`. Supply only confirmed qualifications. The individual list replaces the schoolwide list.
+
 ## Replace a teaching team illustration
 
 The seven illustrated portraits are fictional stand-ins. For each approved staff photo, save a square, web-optimized image in `assets/`, for example `assets/team-vananh.webp`. Keep the face near the upper centre. The build accepts lowercase filenames starting with `team-` and ending in WebP, JPG, JPEG, PNG or SVG.

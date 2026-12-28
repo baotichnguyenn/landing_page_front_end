@@ -2,6 +2,13 @@
 const [about, courses, admissions, sites, care, press, contacts] = school.PAGES.map(p => p.tabs)
 const { campuses, email, JOURNEY: stages } = school
 const staff = about[4].blocks
+// The safety policy covers all staff. Individual credentials override this list.
+const staffCertifications=[
+ ['Sơ cấp cứu','First aid'],
+ ['An toàn cho trẻ','Child safety'],
+ ['CPR','CPR'],
+ ['Hỗ trợ sự sống cơ bản','Basic life support']
+]
 // Demo allocations in the school catalogue use the same order as campuses.
 function teachersForCampus(index){
  return staff.filter(person=>person.campusId===index)

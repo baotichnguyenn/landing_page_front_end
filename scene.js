@@ -327,10 +327,11 @@ function bindRiver(){
   // Reserve scroll distance for the two ends, even on tall screens. In
   // between, each bend passes through the middle of the viewport.
   const limit=document.documentElement.scrollHeight-innerHeight
-  const camera=Math.min(innerHeight*.55,legs[0].samples[0].y*.8)
+  const launch=legs[0].samples[0].y*.8
   let start=0
   for(const [i,leg] of legs.entries()){
    const end=leg.samples.at(-1).y
+   const camera=Math.min(innerHeight*.55,launch+(end-legs[0].samples.at(-1).y)*.5)
    const remaining=Math.max(0,1-(document.documentElement.scrollHeight-end)/(innerHeight*1.35))
    // Allow a little more sail where the channel opens across a narrow screen.
    const crossing=courses[i].path.ownerSVGElement.classList.contains('turnArt')
