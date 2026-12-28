@@ -77,7 +77,7 @@ Adjust the staged paths to include all changed translations, scripts and approve
 | Hash | Content | Implementation |
 |---|---|---|
 | #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js |
-| #co-so | Campus explorer, syllabus, milestones, meals, kitchens, health | components.js, dining-art.js, print.mjs |
+| #co-so | Campus explorer, syllabus, clubs, milestones, meals, kitchens, health | components.js, dining-art.js, print.mjs |
 | #tuyen-sinh | Admissions steps, regulations, fees, discounts | components.js |
 | #ho-tro | Calendar, trial or visit request, FAQ, contacts, vacancies | booking.js |
 | #bai-viet/N | Eight original articles, zero-based index | app.js, components.js |

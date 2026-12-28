@@ -247,18 +247,24 @@ function kitchen(){
 }
 
 function bookPages(){
- return map(bookOrder,(_,i)=>{
-  const [title,lead,items]=bookEntry(i)
-  return `<article class="spread" data-leaf="${i}"><div>${icon(['vuon','thu-vien','am-nhac','my-thuat','san-choi'][i])}<h3>${title}</h3><p>${lead}</p></div>
+ return map(bookOrder,(id,i)=>{
+  const [title,lead,items]=bookEntry(id)
+  return `<article class="spread" data-leaf="${i}"><div>${icon(['vuon','thu-vien','my-thuat','san-choi'][i])}<h3>${title}</h3><p>${lead}</p></div>
   <div>${map(items,([label,text])=>label?fold(label,'<p>'+text+'</p>'):'<p>'+text+'</p>')}</div></article>`
  })
+}
+function clubs(){
+ const [,lead,items]=bookEntry(2)
+ return section('clubs',`<div class="split"><div>${icon('am-nhac')}${heading('clubs')}<p>${lead}</p></div>
+ <div>${map(items,([label,text])=>fold(label,'<p>'+text+'</p>'))}</div></div>`,'tint')
 }
 function syllabus(){
  return section('syllabus',`${heading('syllabus')}
  <div id="book" tabindex="0" role="region" aria-label="${pair(titles.syllabus)}">
+ <div class="bookNav">${choices('leaf',bookOrder.map(id=>bookEntry(id)[0]),state.leaf)}</div>
  <div class="bookTools">${arrows('turn')}<span id="bookCount" aria-live="polite"></span></div>
  <div class="leaves">${bookPages()}</div>
- <div class="bookNav">${choices('leaf',bookOrder.map((_,i)=>bookEntry(i)[0]),state.leaf)}</div></div><a class="more" href="syllabus-${english?"en":"vi"}.html">${tr("Đọc bản đầy đủ","Read the full curriculum")}</a>`)
+ </div><a class="more" href="syllabus-${english?"en":"vi"}.html">${tr("Đọc bản đầy đủ","Read the full curriculum")}</a>`)
 }
 function ageInfo(){
  const age=state.age
@@ -270,7 +276,7 @@ function journey(){
  const ages=english?en.ages:stages.map(x=>x.age)
  return section('journey',`${heading('journey')}${choices('age',ages,state.age)}
  <div id="ageInfo" aria-live="polite">${ageInfo()}</div>
- ${fold(tr('So sánh các độ tuổi','Compare ages'),table([tr('Lĩnh vực','Development'),...ages],english?en.domains:courses[4].table.rows))}`,'tint')
+ ${fold(tr('So sánh các độ tuổi','Compare ages'),table([tr('Lĩnh vực','Development'),...ages],english?en.domains:courses[4].table.rows))}`)
 }
 function safety(){
  const docs=care[0].blocks.at(-1).docs
@@ -288,7 +294,7 @@ function safety(){
  ${map(docs,(d,i)=>fold(tr(d.label,en.policies[i][0]),`<p>${tr(d.text,en.policies[i][1])}</p><a href="data:text/plain;charset=utf-8,${encodeURIComponent(d.text)}" download="Columbus-${i+1}-VI.txt">${tr('Tải văn bản','Download original in Vietnamese')}</a>`))}</div></div>`)
 }
 function facilities(){
- return campusSection()+syllabus()+journey()+meals()+kitchen()+safety()+invitation()
+ return campusSection()+syllabus()+clubs()+journey()+meals()+kitchen()+safety()+invitation()
 }
 function table(cols,rows){
  return `<div class="scroll" tabindex="0" role="region" aria-label="${cols[1]}"><table><thead><tr>${map(cols,c=>'<th scope="col">'+c+'</th>')}</tr></thead><tbody>${map(rows,r=>'<tr>'+map(r,(c,i)=>'<td data-heading="'+cols[i]+'">'+c+'</td>')+'</tr>')}</tbody></table></div>`

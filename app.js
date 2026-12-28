@@ -64,10 +64,13 @@ function motion(){
 }
 function updateBook(direction=0){
  if(!$('#book'))return
- const linear=small.matches||preference.matches
+ const pill=$('.bookNav')
+ pill.style.setProperty('--leaf',state.leaf)
+ pill.style.setProperty('--col',state.leaf%2)
+ pill.style.setProperty('--row',Math.floor(state.leaf/2))
  all('.spread').forEach((el,i)=>{
-  el.hidden=!linear&&state.leaf!==i
-  if(!el.hidden&&!linear&&direction&&el.animate){
+  el.hidden=state.leaf!==i
+  if(!el.hidden&&!preference.matches&&direction&&el.animate){
    el.animate([{opacity:.45,transform:'perspective(1400px) rotateY('+direction*19+'deg)',transformOrigin:direction>0?'left':'right'},{opacity:1,transform:'perspective(1400px) rotateY(0deg)'}],{duration:360,easing:'ease-out'})
   }
  })
@@ -156,6 +159,13 @@ function render(force=false){
   bindNavigation()
   $('footer').innerHTML=footer(alongRiver)
   $('#main').innerHTML=post?`<article id="article" class="wrap">${link('news',tr('← Bảng tin','← News'))}<h1>${post.title}</h1><small>${post.meta}</small><p class="lead">${post.desc}</p>${map(post.body,x=>'<p>'+x+'</p>')}</article>`:destinations[page]()
+  // Native disclosure groups keep keyboard and screen reader behaviour.
+  const groups=new Map()
+  for(const panel of all('main details')){
+   const parent=panel.parentElement
+   if(!groups.has(parent))groups.set(parent,'info-'+groups.size)
+   panel.setAttribute('name',groups.get(parent))
+  }
   motion()
   bindRoster()
   bindDay()
@@ -170,7 +180,6 @@ function render(force=false){
  if(force)return
  const top=key===catalogue[page][0]||post
  let target=top?$('#main'):document.getElementById(key)||$('#main')
- if(key==='syllabus'&&(small.matches||preference.matches)&&location.hash.startsWith('#chuong-trinh/'))target=all('.spread')[state.leaf]
  target.setAttribute('tabindex','-1')
  target.focus({preventScroll:true})
  if(top)scrollTo(0,0)
@@ -274,10 +283,11 @@ document.addEventListener('keydown',e=>{
   if(trigger){collapse();trigger.focus()}
   else if($('#links.open')){closeMenu();$('#menu').focus()}
  }
- if(e.target.closest('#book')&&!small.matches&&!preference.matches&&['ArrowLeft','ArrowRight'].includes(e.key)){
+ if(e.target.closest('#book')&&['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault()
    if(e.target.closest('.spread'))$('#book').focus({preventScroll:true})
    turn(state.leaf+(e.key==='ArrowRight'?1:-1))
+   if(e.target.closest('.bookNav'))$('.bookNav [aria-pressed=true]').focus()
  }
 })
 document.addEventListener('change',event=>{

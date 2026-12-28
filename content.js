@@ -29,7 +29,7 @@ const classes = courses[5].schedule.classes
 const year = admissions[2].calendar
 const catalogue = [
  ['home','Trang chủ','Home',['trust','why','day','team','news','about','gallery']],
- ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','syllabus','journey','meals','kitchen','safety']],
+ ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','syllabus','clubs','journey','meals','kitchen','safety']],
  ['tuyen-sinh','Đăng ký và học phí','Registration and fees',['registration','fees','offers']],
  ['ho-tro','Hỗ trợ','Support',['calendar','request','parents','contact','jobs']]
 ]
@@ -49,6 +49,7 @@ const titles={
  campuses:['Không gian khám phá','Explore our campuses'],
  kitchen:['Bếp ăn tại trường','Kitchen facilities'],
  meals:['Bữa ăn và an toàn thực phẩm','Meals and food safety'],
+ clubs:['Câu lạc bộ năng khiếu','Clubs'],
  syllabus:['Chương trình học','Inside the curriculum'],
  journey:['Con học gì ở mỗi độ tuổi?','How learning changes with age'],
  safety:['An toàn và sức khỏe','Safety and health'],
@@ -88,7 +89,7 @@ const album = [
 const purposes=[['Tham quan trường','Visit the school'],['Học thử','Trial day'],['Nhận biểu phí','Request a fee schedule'],['Tư vấn chung','General enquiry']]
 const legacy={
  'gioi-thieu':['about','values','trust','trust','team'],
- 'chuong-trinh':['syllabus','syllabus','syllabus','syllabus','journey','day','syllabus'],
+ 'chuong-trinh':['syllabus','syllabus','clubs','syllabus','journey','day','syllabus'],
  'tuyen-sinh':['offers','fees','calendar','registration','parents'],
  'co-so':['campuses','campuses'],
  'suc-khoe':['safety','meals','health'],
@@ -176,10 +177,12 @@ const activities = {
  "S.E.L · MUSIC · STEAM · G.C.E": ["Cảm xúc xã hội, âm nhạc, STEAM và công dân toàn cầu","S.E.L · MUSIC · STEAM · G.C.E","art"]
 }
 function activityName(name){return activities[name]?pair(activities[name]):name}
-const bookOrder=[0,1,2,3,6]
-function bookEntry(index){
+const printOrder=[0,1,2,3,6]
+const bookOrder=printOrder.filter(id=>id!==2)
+function bookEntry(page){
+ const index=printOrder.indexOf(page)
  if(english)return en.books[index]
- const t=courses[bookOrder[index]]
+ const t=courses[page]
  if(!t.sideText)return [t.label,t.lead,t.blocks.map(b=>[b.title,b.text])]
  const parts=t.sideText.split('\n\n').slice(1)
  return [t.label,t.lead,parts.flatMap(part=>part.split(/\n- /)).map(p=>{

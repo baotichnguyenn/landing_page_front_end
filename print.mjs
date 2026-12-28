@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm'
 const catalogue=['school.js','content.js','english.js','scene.js','components.js'].map(file=>readFileSync(file,'utf8')).join('\n')
 for(const lang of ['vi','en']){
  const {chapters,shore}=runInNewContext(catalogue+`
-  ;({chapters:bookOrder.map((_,i)=>bookEntry(i)),shore:footer(false,'index.html')})`,{english:lang==='en'})
+  ;({chapters:printOrder.map(id=>bookEntry(id)),shore:footer(false,'index.html')})`,{english:lang==='en'})
  const title=lang==='en'?'Curriculum':'Chương trình học'
  const body=chapters.map(([heading,lead,items])=>`<section><h2>${heading}</h2><p>${lead}</p>
  ${items.map(([name,text])=>(name?'<h3>'+name+'</h3>':'')+'<p>'+text+'</p>').join('\n')}</section>`).join('\n')
