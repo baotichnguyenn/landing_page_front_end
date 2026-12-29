@@ -78,7 +78,7 @@ Adjust the staged paths to include all changed translations, scripts and approve
 
 | Hash | Content | Implementation |
 |---|---|---|
-| #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js |
+| #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js, album.js |
 | #co-so | Campus explorer, syllabus, clubs, milestones, meals, kitchens, health | components.js, galleries.js, clubs.js, dining-art.js, print.mjs |
 | #tuyen-sinh | Admissions steps, regulations, fees, discounts | components.js |
 | #ho-tro | Calendar, trial or visit request, parent handbook and FAQ | booking.js |
@@ -110,19 +110,30 @@ Use trusted editorial inputs. These modules are local JavaScript, with text inte
 
 ## Homepage photographs
 
-Replace the two entries in `homePhotos` in `content.js` with approved photos and Vietnamese and English descriptions. Save landscape images with centred subjects as `assets/home-1.webp` and `assets/home-2.webp`. Use just the filename in each entry. The initial photos are shared gallery placeholders. Rebuild with `node build.mjs`.
+Replace the two entries in `homePhotos` in `content.js` with approved photos and Vietnamese and English descriptions. Save landscape images with centred subjects as `assets/home-1.webp` and `assets/home-2.webp`. Use just the filename in each entry. The first photo is the large upper print. The second sits below on the right. Both become the mobile backdrop. Edit the bilingual headline, description and viewing link in `hero()` in `components.js`, and the photo and landscape positions in `scene.css`. Rebuild with `node build.mjs`.
 
 ## Meals
 
 The weekday buttons at `#meals` use Monday through Friday order. Update the menu in `school.js` under `suc-khoe` and the corresponding `en.meals` rows in `english.js`. In `content.js`, each `menuHighlights` entry lists four illustration keys in meal order and a featured raw ingredient. The reference weight, energy and nutrient amounts come from the [FDA produce charts](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-fruits-vegetables-and-fish). These figures describe only the stated raw weight. Whole-meal totals would require portion and recipe data from the school.
 
+## School photo album
+
+`album.js` lists the pictures in `albumPhotos` in reading order. The grid at `#gallery` shows 20 on desktop, with four pages of five up to 760px. Opening a picture lets visitors browse the entire album. `album.css` controls row heights, columns and the mobile layout.
+
+Use a key from `dayPhotos` in `content.js` for an existing school image. To replace just one slot, use a tuple such as `['album-art-day.webp', 'Giờ mỹ thuật', 'Art class', '50% 45%']`. Save the file in `assets/`. The last value sets the crop position and is optional. The order matters for the first mobile page.
+
+The 11 photos listed in `activityPhotos` are illustrative placeholders from Pexels. The gallery flags these filenames and the enlarged viewer identifies them individually. Replace references to these keys with school-approved files in both the album and the campus lists before release. The placeholder label disappears from each gallery once all its photos have been replaced.
+
+The source photos are [blocks](https://www.pexels.com/photo/colorful-wooden-toys-in-a-box-6692949/), [books](https://www.pexels.com/photo/colorful-children-s-books-on-library-shelf-34708262/), [slide](https://www.pexels.com/photo/close-up-of-a-colorful-slide-in-a-playground-12918718/), [paint](https://www.pexels.com/photo/palette-with-multi-colors-paints-and-brushes-6925021/), [music](https://www.pexels.com/photo/multi-colored-xylophone-6743155/), [garden](https://www.pexels.com/photo/close-up-shot-of-a-person-touching-a-growing-sprout-7457518/), [lunch](https://www.pexels.com/photo/healthy-lunchbox-with-fruits-and-vege-5852329/), [pool](https://www.pexels.com/photo/swimming-gears-on-poolside-8028412/), [pencils](https://www.pexels.com/photo/creative-painting-school-colorful-2280913/), [rings](https://www.pexels.com/photo/colorful-toy-pyramid-of-rings-11996113/), [craft](https://www.pexels.com/photo/a-kid-s-hands-using-scissors-6966384/).
+
 ## Campus and kitchen galleries
 
-Edit `gallerySets` in `galleries.js`. Both `campus` and `kitchen` have a Sun Ancora list followed by a D’Capitale list. The two sections share the selected campus. The initial photos depict general school activities. The kitchen illustrations are placeholders.
+In `galleries.js`, `gallerySets.campus` and `gallerySets.kitchen` have Sun Ancora first and D’Capitale second. The two sections share campus selection. Changing rooms updates only the campus photos and description.
 
-1. Save approved photos in `assets/` with names such as `gallery-ancora-garden.webp` or `kitchen-capitale-prep.webp`.
-2. Keep six entries per list. Each entry contains the filename, Vietnamese description, English description and an optional crop position. For example, use `['gallery-ancora-garden.webp', 'Vườn trường', 'School garden', '55% 50%']`. The second kitchen entry can also use the matching `kitchenPhotos` filename in `content.js`. A null value there uses the illustration from `dining-art.js`.
-3. Check both campuses in both languages at `#campuses` and `#kitchen`. The first four images appear on narrow screens. Wider grids add the fifth and sixth. Visitors can open any visible image to browse all six using buttons or arrow keys. Escape closes the viewer and returns focus.
+1. Save approved photos in `assets/` with lowercase names such as `gallery-ancora-library-1.webp` or `kitchen-capitale-prep.webp`.
+2. For each campus, edit the six entries for each room inside `roomPhotos(...)`. The room keys match the icon identifiers in `zones` in `content.js`. The existing school photos and sample activities are shared demo material. Each of the 16 combinations can have six independent images. Use the same tuple format as the album. For example, replace the first entry for `thu-vien` with `['gallery-ancora-library-1.webp','Thư viện Sun Ancora','Sun Ancora library']`.
+3. For the kitchen, edit the six entries for each campus. The second kitchen entry can also use the matching `kitchenPhotos` filename in `content.js`. A null value there uses the illustration from `dining-art.js`.
+4. Rebuild and check both campuses at `#campuses` and `#kitchen`. Grids show four to six images depending on available width. Opening a tile gives access to all six using buttons or arrow keys. Escape closes the viewer and returns focus.
 
 ## Clubs and scroll animation
 
@@ -132,7 +143,7 @@ Keep `clubImages` in `clubs.js` in the same order as the titles and descriptions
 
 ## Checks
 
-Run `node verify.mjs` after building. The harness uses Node 26, Chrome installed in the Windows Program Files location, and a local temporary browser profile. It writes JPEG captures and results.json to evidence. It decodes the bundled artwork, scrolls through each page and checks the two galleries, keyboard controls, club entries and reduced motion. It tests the 2026–27 calendar using January 2027 as a future fixture. The mail handler is intercepted in the test page and no email is sent. The project has no configured package manager, lint script or TypeScript project.
+Run `node verify.mjs` after building. The harness uses Node 26, Chrome installed in the Windows Program Files location, and a local temporary browser profile. It writes JPEG captures and results.json to evidence. It decodes the bundled artwork, scrolls through each page and checks all three galleries, room selectors, viewing link, keyboard controls, club entries and reduced motion. It tests the 2026–27 calendar using January 2027 as a future fixture. The mail handler is intercepted in the test page and no email is sent. The project has no configured package manager, lint script or TypeScript project.
 
 ## Before public release
 

@@ -75,8 +75,8 @@ function invitation(){
 function hero(){
  return `<section class="hero night" id="home">${landscape}
  <div class="intro"><h1>${tr('Hành trình','A journey of')} <em>${tr('hạnh phúc','joy')}<svg viewBox="0 0 345 17" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14Q126 -4 337 9Q348 10 336 13Q160 6 6 17Z" fill="#ffc229"/></svg></em></h1>
- <p>${tr('Trường Mầm non Columbus School · Hà Nội','Columbus School · Preschool in Hanoi')}</p>
- ${requestLink(0,tr('Đặt lịch tham quan','Arrange a visit'))}</div>
+ <p>${tr('Ở Mầm non Columbus Hà Nội, con học qua trò chơi, nghệ thuật và khám phá thiên nhiên.','At Columbus School in Hanoi, children learn through play, art and exploring nature.')}</p>
+ ${requestLink(0,tr('Đặt lịch tham quan','Book a viewing'))}</div>
  <div class="heroPhotos">${map(homePhotos,([file,...alt])=>`<img src="assets/${file}" alt="${pair(alt)}" width="960" height="720">`)}</div>
  ${landing(0)}</section>`
 }
@@ -169,20 +169,13 @@ function aboutSchool(){
  return section('about',`<div class="split"><div>${heading('about')}<p>${tr(about[0].lead,'Little Explorers. Little Leaders.\n\nThe Columbus story begins with a star guiding a voyage. At this international preschool, Reggio Emilia and play-based learning encourage children to ask their own questions, build relationships and learn through purposeful play. The star stands for each child finding a direction. The crown represents confidence, kindness and responsibility. The waves are pages of a book, carrying children towards new discoveries.')}</p></div>
  <div id="values">${map(values,([title,text])=>fold(title,'<p>'+text+'</p>'))}</div></div>`)
 }
-function galleryContent(){
- const [src,vi,en]=album[state.image]
- return `<figure>${photo(src,tr(vi,en))}<figcaption>${state.image+1} / ${album.length} · ${tr(vi,en)}</figcaption></figure>`
-}
-function gallery(){
- return section('gallery',`<div class="between">${heading('gallery')}<div>${arrows('image')}</div></div><div id="album" aria-live="polite">${galleryContent()}</div>`,'tint')
-}
 function arrows(key){
  return [-1,1].map((n,i)=>`<button class="circle" data-${key}="${n}" aria-label="${i?tr('Tiếp theo','Next'):tr('Trước đó','Previous')}">${i?'→':'←'}</button>`).join('')
 }
 // Each crossing swaps banks. The table also determines which chapters share a bank.
 const riverPlan=[
  ['trust',trust,1],['why',why,2],['day',day,3],['team',team],['news',news,4],
- ['about',aboutSchool,5],['gallery',gallery],['visit',invitation]
+ ['about',aboutSchool,5],['gallery',()=>gallery()],['visit',invitation]
 ]
 const riverSections=new Map(riverPlan.map(([id],i)=>{
  const crossings=riverPlan.slice(0,i).filter(([, ,grade])=>grade)
@@ -199,7 +192,7 @@ const pageHeading=(id,symbol)=>`<h1><span aria-hidden="true">${symbol}</span> ${
 
 function facilityInfo(){
  const x=zones[state.zone]
- return `<div class="focusRoom">${icon(x[4])}<div><h3>${pair(x)}</h3><p>${pair(x.slice(2))}</p></div></div>`
+ return `<div class="focusRoom"><h3>${pair(x)}</h3><p>${pair(x.slice(2))}</p></div>`
 }
 function campusInfo(){
  const rooms=english?['Nursery','Daycare','Pre School','Pre Kinder','Kinder','Art atelier','STEAM room','Gym','Music room','Pool','Dining room','Outdoor play area']:sites[state.campus].rooms
@@ -207,10 +200,12 @@ function campusInfo(){
 }
 function campusSection(){
  return section('campuses',`${pageHeading('campuses','🧭')}<div class="split">
+ <div class="explore" role="group" aria-label="${tr('Không gian trong trường','School spaces')}">
+  ${map(zones,(x,i)=>`<button type="button" data-zone="${i}" aria-controls="campusGallery roomInfo" aria-pressed="${i===state.zone}">${icon(x[4])}${pair(x)}</button>`)}
+ </div>
  ${choices('campus',campuses.map(c=>c[0]),state.campus)}
- <div class="campusMedia"><div id="campusGallery">${schoolGallery('campus')}</div>
- <div class="explore">${map(zones,(x,i)=>`<button data-zone="${i}" aria-pressed="${i===state.zone}">${icon(x[4])}${pair(x)}</button>`)}</div>
- <div id="roomInfo" aria-live="polite">${facilityInfo()}</div></div>
+ <div id="campusGallery">${schoolGallery('campus')}</div>
+ <div id="roomInfo" aria-live="polite">${facilityInfo()}</div>
  <div id="campusInfo" aria-live="polite">${campusInfo()}</div></div>`)
 }
 function mealList(){

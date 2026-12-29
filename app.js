@@ -4,7 +4,7 @@ const preference=matchMedia('(prefers-reduced-motion: reduce)')
 const small=matchMedia('(max-width: 760px)')
 let english=false
 try{ english=localStorage.getItem('columbus-language')==='en' }catch{}
-const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,image:0,month:initialMonth,date:'',purpose:1}
+const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,month:initialMonth,date:'',purpose:1}
 const destinations=[homepage,facilities,registration,support]
 // Limit travel to the free space on either side of the desktop navigation.
 const navbar=$('header')
@@ -328,18 +328,15 @@ document.addEventListener('click',event=>{
  }
  for(const [key,[id,body]] of Object.entries(choicesMap)){
   if(key in d){
-   if(key==='campus'&&state.campus===Number(d.campus))continue
+   if((key==='campus'||key==='zone')&&state[key]===Number(d[key]))continue
    state[key]=Number(d[key])
    pressed(key,state[key])
    document.getElementById(id).innerHTML=body()
    if(key==='room')bindDay(true)
    if(key==='campus')refreshCampusGalleries()
+   if(key==='zone')$('#campusGallery').innerHTML=schoolGallery('campus')
    if(key==='meal')$('#ingredientFacts').innerHTML=ingredientFacts()
   }
- }
- if('image' in d){
-  state.image=(state.image+Number(d.image)+album.length)%album.length
-  $('#album').innerHTML=galleryContent()
  }
  if('leaf' in d)turn(Number(d.leaf))
  if('turn' in d)turn(state.leaf+Number(d.turn))

@@ -40,8 +40,8 @@ const landscape = `<svg class="drawing valley" viewBox="0 0 1440 800" preserveAs
 <g transform="translate(1230 180)" stroke="var(--skyline)" stroke-width="3.5">
 <g class="daylight"><circle r="34" fill="#ffc229"/><path transform="rotate(0)" d="M0 -47l1 -15"/><path transform="rotate(30)" d="M0 -47l1 -15"/><path transform="rotate(60)" d="M0 -47l1 -15"/><path transform="rotate(90)" d="M0 -47l1 -15"/><path transform="rotate(120)" d="M0 -47l1 -15"/><path transform="rotate(150)" d="M0 -47l1 -15"/><path transform="rotate(180)" d="M0 -47l1 -15"/><path transform="rotate(210)" d="M0 -47l1 -15"/><path transform="rotate(240)" d="M0 -47l1 -15"/><path transform="rotate(270)" d="M0 -47l1 -15"/><path transform="rotate(300)" d="M0 -47l1 -15"/><path transform="rotate(330)" d="M0 -47l1 -15"/></g>
 <path class="moon" fill="#ffdb80" d="M5-44A45 45 0 1 0 43 12Q-6 16 5-44"/></g>
-<g stroke="var(--skyline)" stroke-width="3.5"><path d="M235 280q11-5 21 6q7-14 22-13m-7 32q9-5 17 4q8-13 18-11M846 422q13-6 24 7q7-16 24-13m17-26q9-3 16 5q6-11 16-9"/></g>
-<use href="#twinkle" transform="translate(334 187) scale(1.35)"/><use href="#twinkle" transform="translate(1330 342) scale(.8)"/>
+<g class="birds" stroke="var(--skyline)" stroke-width="3.5"><path d="M235 280q11-5 21 6q7-14 22-13m-7 32q9-5 17 4q8-13 18-11M846 422q13-6 24 7q7-16 24-13m17-26q9-3 16 5q6-11 16-9"/></g>
+<use class="spark" href="#twinkle" transform="translate(334 187) scale(1.35)"/><use href="#twinkle" transform="translate(1330 342) scale(.8)"/>
 
 <!-- The distant river comes from the low hills, under the footbridge. -->
 <g stroke="none">

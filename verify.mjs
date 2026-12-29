@@ -22,7 +22,7 @@ const failures=[]
 // Exercise even lazy, small-screen-only and alternate-campus art in the browser.
 const images=fs.readdirSync('dist/assets').filter(f=>/\.(svg|png|jpe?g|webp)$/i.test(f)).map(f=>'assets/'+f)
 const media=await send('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:`(async()=>{
- const sources=new Set([...${JSON.stringify(images)},...Object.values(gallerySets).flat(2).map(([file])=>file.startsWith('data:')?file:'assets/'+file)])
+ const sources=new Set([...${JSON.stringify(images)},...[albumPhotos,...gallerySets.kitchen,...gallerySets.campus.flatMap(c=>Object.values(c))].flat().map(([file])=>file.startsWith('data:')?file:'assets/'+file)])
  const bad=[]
  await Promise.all(Array.from(sources,async src=>{
   const img=new Image()
@@ -34,6 +34,13 @@ const media=await send('Runtime.evaluate',{awaitPromise:true,returnByValue:true,
 if(media.exceptionDetails)throw Error(media.exceptionDetails.exception.description)
 console.log('Decoded images',media.result.value.count,'failed',media.result.value.bad)
 if(media.result.value.bad.length)failures.push(media.result.value.bad)
+async function waitFor(condition){
+ const deadline=Date.now()+5000
+ while(Date.now()<deadline){
+  if(await js(condition))return
+  await wait(80)
+ }
+}
 async function go(hash){
  await js("location.hash='"+hash+"'")
  await wait(80)
@@ -70,12 +77,19 @@ for(let width of [1440,375,390,768,1024,1920]){
        if(tiles.length!==(gallery.offsetWidth<410?4:gallery.offsetWidth<525?5:6)||tiles.some(t=>!t.offsetHeight||!t.querySelector('img').alt))errors.push('gallery grid')
       }
       if(innerWidth<=980&&$('#campuses .choices').getBoundingClientRect().top>$('#campusGallery').getBoundingClientRect().top)errors.push('campus selector order')
+      const grid=$('#campusGallery').getBoundingClientRect(),controls=$('#campuses .explore').getBoundingClientRect()
+      if(innerWidth>980&&(grid.right>controls.left||Math.abs(grid.top-controls.top)>1||Math.abs(grid.height-$('#campuses .split').offsetHeight)>1))errors.push('campus split '+[grid.right,controls.left,grid.top,controls.top,grid.height,$('#campuses .split').offsetHeight])
       const entries=bookEntry(2)[2],clubs=all('.clubTile')
       if(clubs.length!==entries.length||!entries.every(([title,body],i)=>clubs.some(tile=>
        tile.querySelector('span').textContent===title&&tile.querySelector('p').textContent===body&&tile.querySelector('img').src.endsWith(clubImages[i]))))errors.push('club artwork and copy')
       if(clubs.some(c=>c.scrollWidth>c.clientWidth+1))errors.push('club overflow')
      }
      if(location.hash==='#home'){
+      const images=all('#album .galleryTile img')
+      if(images.length!==20||new Set(images.map(i=>i.src)).size!==20||images.filter(i=>i.offsetWidth).length!==(innerWidth<=760?5:20))errors.push('album grid')
+      const [mainPhoto,smallPhoto]=all('.heroPhotos img').map(i=>i.getBoundingClientRect())
+      if(innerWidth>760&&(mainPhoto.width<=smallPhoto.width||mainPhoto.top>=smallPhoto.top||mainPhoto.left<$('.intro').getBoundingClientRect().right))errors.push('hero composition')
+      if($('.intro a').hash!=='#request'||$('.intro a').dataset.purpose!=='0')errors.push('viewing CTA')
       const people=all('.teacher'),listed=teachersForCampus(state.campus)
       if(people.length!==listed.length||people.some((card,i)=>card.querySelector('.teacherName').textContent!==listed[i].title||card.querySelector('dd').textContent!==(english?en.roles[staff.indexOf(listed[i])]:listed[i].role)))errors.push('staff directory')
       if(Math.abs($('#team').offsetHeight-innerHeight/2)>2)errors.push('team height '+$('#team').offsetHeight)
@@ -104,6 +118,11 @@ for(let width of [1440,375,390,768,1024,1920]){
     if(route!=='home'&&lang==='en'&&[1440,375].includes(width))await shot(route+'-'+width,width,width>700?.56:1)
     if(route==='home'&&lang==='vi')await shot('home-'+width,width,width>700?.61:1)
     if((width===1440&&lang==='vi')||(width===390&&lang==='en')){
+     if(route==='home'){
+      await go('gallery')
+      await waitFor("all('#album img').filter(i=>i.offsetWidth).every(i=>i.complete&&i.naturalWidth)")
+      await shot('album-'+width,width,width>700?.62:1)
+     }
      const target={home:'news','co-so':'syllabus','tuyen-sinh':'fees','ho-tro':'calendar'}[route]
      await go(target)
      await shot(target+'-'+lang,width,width>700?.62:1)
@@ -137,12 +156,12 @@ await check('Profile closes on repeat click', "!$('.profileInfo:not([hidden])')"
 await js("$('.roster').append(...all('.teacher').map(card=>card.cloneNode(true)));bindRoster()")
 await check('Extra teachers stay in one row', "all('.teacher').every(card=>card.offsetTop===$('.teacher').offsetTop)&&all('[data-staff-step]').every(button=>!button.hidden)&&Math.abs($('#team').offsetHeight-innerHeight/2)<2")
 await js("all('[data-staff-step]')[1].click()")
-await wait(550)
+await waitFor("$('#teamDirectory').scrollLeft>=all('.teacher')[1].offsetLeft-all('.teacher')[0].offsetLeft-1&&$('[data-staff-step]').getAttribute('aria-disabled')==='false'")
 await check('Staff arrow scrolls', "$('#teamDirectory').scrollLeft>0&&$('[data-staff-step]').getAttribute('aria-disabled')==='false'")
 await js("$('#teamDirectory').focus({preventScroll:true})")
 await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37})
 await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37})
-await wait(550)
+await waitFor("$('#teamDirectory').scrollLeft<=1&&$('[data-staff-step]').getAttribute('aria-disabled')==='true'")
 await check('Staff keyboard navigation', "$('#teamDirectory').scrollLeft<=1&&$('[data-staff-step]').getAttribute('aria-disabled')==='true'")
 await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
 await js("for(const card of all('.teacher'))all('[data-staff-step]')[1].click()")
@@ -291,6 +310,50 @@ for(const [key,id] of [['campuses','campusGallery'],['kitchen','kitchenView']]){
  await wait(90)
  await check(key+' Escape restores gallery focus',"!$('.galleryViewer')&&document.activeElement===$('"+first+"')")
 }
+await go('campuses')
+await check('All 16 campus and room choices have unique grids',`(()=>{
+ const sets=new Set()
+ for(const [i,campus] of campuses.entries()){
+  all('#campuses button[data-campus]')[i].click()
+  const firstPhotos=new Set()
+  for(const [j,zone] of zones.entries()){
+   all('[data-zone]')[j].click()
+   const photos=all('#campusGallery img').map(img=>img.src)
+   if(new Set(photos).size!==6||!photos.every((url,k)=>url.endsWith(gallerySets.campus[i][zone[4]][k][0])))return false
+   if($('#roomInfo h3').textContent!==pair(zone)||all('[data-zone][aria-pressed=true]').length!==1)return false
+   firstPhotos.add(photos[0])
+   sets.add(photos.join())
+  }
+  if(firstPhotos.size!==zones.length)return false
+ }
+ return sets.size===campuses.length*zones.length
+})()`)
+await js("all('#campuses button[data-campus]')[0].click();all('[data-zone]')[0].click()")
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false})
+await go('gallery')
+await check('Mobile album visits every photo in groups of five',`(()=>{
+ const seen=new Set()
+ for(let i=0;i<4;i++){
+  const page=all('#album img').filter(img=>img.offsetWidth)
+  if(page.length!==5)return false
+  page.forEach(img=>seen.add(img.src))
+  all('[data-album-step]')[1].click()
+ }
+ return seen.size===20&&albumPage===0
+})()`)
+await js("all('[data-album-step]')[0].click();all('#album .galleryTile')[19].click();$('.galleryNext').click()")
+await check('Full album viewer wraps on mobile', "$('.galleryViewer img').src===$('#album img').src")
+await js("$('.galleryClose').click()")
+await wait(100)
+await check('Album restores focus on page four', "document.activeElement===all('#album .galleryTile')[19]")
+await js("all('[data-album-step]')[1].click()")
+await go('home')
+await js("$('.intro a').click()")
+await wait(160)
+await check('Viewing CTA selects a visit',"!!$('#enquiry')&&state.purpose===0&&location.hash==='#request'")
+await js('state.purpose=1')
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:940,deviceScaleFactor:1,mobile:false})
+await go('co-so/0')
 const firstCampus=await js("all('.schoolGallery').map(g=>g.querySelector('img').src)")
 await go('co-so/1')
 await check('Both campus galleries switch images', "all('.schoolGallery').every((g,i)=>g.querySelector('img').src!=="+JSON.stringify(firstCampus)+"[i])")

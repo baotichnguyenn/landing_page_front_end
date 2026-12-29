@@ -365,22 +365,27 @@ dd{color:var(--text)}
 
 
 
-#album{text-align:center}
-#album img{border-radius:30px;aspect-ratio:2.2;object-position:center}
 .invite{text-align:center;padding-block:105px}
-.explore{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-block:24px}
-.explore button{font-size:14px;border-bottom:3px solid transparent;padding-bottom:8px}
+.explore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.explore button{font-size:14px;line-height:1.35;border-bottom:3px solid transparent;padding-bottom:8px}
 .explore button:hover,.explore [aria-pressed=true]{border-color:var(--sun)}
 .explore img{display:block;margin:0 auto 8px;width:42px;height:42px}
-.focusRoom{display:flex;align-items:center;gap:22px;min-height:140px}
+.focusRoom{min-height:86px}
 .focusRoom h3{margin:0}
+.focusRoom p{margin:4px 0 0}
 .rooms,.domains{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px;margin:32px 0}
-.rooms{padding-left:20px}
-#campuses .split{align-items:start}
+.rooms{padding-left:20px;gap:8px 24px;margin:20px 0 24px;font-size:15px;line-height:1.5}
+#campuses .split{align-items:start;row-gap:16px}
+#campuses .choices{margin:0}
+#campusInfo h3{margin:0}
+#campusInfo p{margin:4px 0 8px}
 @media(min-width:981px){
- #campuses .split{grid-template-rows:auto 1fr;row-gap:0}
- #campuses .choices{grid-column:2}
- .campusMedia{grid-area:1/1/3/2}
+ #campuses .split{grid-template-areas:"photos spaces" "photos description" "photos location" "photos details"}
+ #campuses .explore{grid-area:spaces}
+ #campuses .choices{grid-area:location}
+ #campusGallery{grid-area:photos;align-self:stretch;position:relative}
+ #roomInfo{grid-area:description}
+ #campusInfo{grid-area:details}
 }
 /* Food guide and sample menu */
 .mealLayout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,90px);align-items:start}
@@ -525,8 +530,9 @@ textarea{resize:vertical}
 }
 @media(max-width:980px){
  .split{grid-template-columns:1fr}
- #campuses .split{row-gap:24px}
- #campuses .choices{margin:0}
+ #campuses .choices{justify-content:center}
+ #campuses .explore{gap:10px 6px}
+ .focusRoom{min-height:0}
  .photo{aspect-ratio:1.8}
  #registration .split>div{position:static}
  .paper p{font-size:14px}
@@ -565,8 +571,7 @@ textarea{resize:vertical}
  .calendarGrid button{font-size:14px}
  .planner{padding:12px}
 
- #album img,.photo{aspect-ratio:1.32}
- #gallery .between{align-items:start}
+ .photo{aspect-ratio:1.32}
  .domains{grid-template-columns:1fr}
  .rooms{gap:10px;font-size:14px}
  .explore{gap:12px 6px}
