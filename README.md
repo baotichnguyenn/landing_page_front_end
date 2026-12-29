@@ -78,7 +78,7 @@ Adjust the staged paths to include all changed translations, scripts and approve
 
 | Hash | Content | Implementation |
 |---|---|---|
-| #home | River journey, credentials and partners, reasons, day, team, board, story, gallery | components.js, scene.js, album.js |
+| #home | River journey, credentials and partners, reasons, school story, day, team, board, gallery | components.js, story.js, scene.js, album.js |
 | #co-so | Campus explorer, syllabus, clubs, milestones, meals, kitchens, health | components.js, galleries.js, clubs.js, dining-art.js, print.mjs |
 | #tuyen-sinh | Admissions steps, regulations, fees, discounts | components.js |
 | #ho-tro | Calendar, trial or visit request, parent handbook and FAQ | booking.js |
@@ -107,6 +107,12 @@ Use trusted editorial inputs. These modules are local JavaScript, with text inte
 | Calendar | school.js tuyen-sinh tab 2 calendar.months and events. Each month contains a year, one-based month and marks keyed by day. Mark public and holiday for closures. Event and trip are informational. Update en.events in the same term order. Revise year labels and the browser-test dates for a new academic year. |
 | Forms | booking.js and content.js purposes. Change the destination in school.js email. Only the language preference uses local storage. No bookings are saved on a server. |
 | Appearance | style.css holds brand tokens, fonts and footer. flow.css holds layout, interaction states and responsive rules. scene.css and scene.js control the river and its landmarks. The footer in components.js uses harbour() in scene.js, with contact menu behavior in footer-controls.js. Edit footerGroups in content.js to change the Explore and Admissions links. Each key uses the existing route and bilingual titles. Both campus addresses, phone numbers and maps come from the shared school catalogue. At 680px and below the three groups expand individually. The riverPlan in components.js pairs each homepage section with an optional class crossing. The boat follows the data-voyage SVG paths in scene.js. Keep their document order aligned with the banks and bends. The first stop is in the hero. The six labels and age ranges come from the class schedules in school.js. |
+
+## Why choose Columbus and About Columbus
+
+The four bilingual entries in `reasons` in `content.js` pair with `reasonPhotos` in the same order. Each key must match a school image in `dayPhotos`. The deck in `story.css` spreads into four columns, two columns or a single column according to screen width. Its final layout stays in the page flow so the river and timetable retain their scroll positions.
+
+Edit the overview in `schoolStory` and the illustrated labels in `missionSteps`, `missionOutcome` and `valueSymbols`. The four headings, vision and family promise use the Vietnamese catalogue in `school.js` and `en.values` in `english.js`. The drawings live in `story.js`. Keep the four sections visible without any clicks. `reveals.js` triggers the deck and individual illustrations on entry and skips motion when requested. Keep About immediately before the daily timetable in the navigation and river plan.
 
 ## Homepage photographs
 

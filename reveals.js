@@ -3,7 +3,9 @@
  if (!('IntersectionObserver' in window)) return
  const motion = matchMedia('(prefers-reduced-motion: no-preference)')
  const roots = document.querySelectorAll('main, footer')
+ const storyTargets='.reasonDeck, .principle'
  const targets = [
+  storyTargets,
   'img:not(.dayFrames img, .galleryTile img)', '.galleryTile', '.dayFrames',
   '.foodStory svg', '.course svg', '.landmark', '.rushes',
   '.valley .academy', '.valley .grove', '.valley .bridge', '.lighthouse'
@@ -19,7 +21,22 @@
   }
  })
 
+ // Trigger the whole group as its first row reaches the reading area.
+ const storyObserver = new IntersectionObserver(entries => {
+  for (const {target,isIntersecting,intersectionRatio,rootBounds} of entries) {
+   if(!isIntersecting || (intersectionRatio<.14 && rootBounds?.height>270) || !motion.matches || !target.isConnected)continue
+   storyObserver.unobserve(target)
+   target.classList.replace('awaiting','dealt')
+  }
+ }, {rootMargin:'0px 0px -72px',threshold:.14})
  function watch(element) {
+  if(element.matches(storyTargets)){
+   if(!element.classList.contains('dealt')){
+    element.classList.add('awaiting')
+    storyObserver.observe(element)
+   }
+   return
+  }
   if (!element.classList.contains('mediaArrival')) observer.observe(element)
  }
  function visit(node, callback) {
@@ -31,14 +48,18 @@
  // Campus, language, menu and route changes replace only parts of the page.
  const changes = new MutationObserver(records => {
   for (const record of records) {
-   record.removedNodes.forEach(node => visit(node, element => observer.unobserve(element)))
+   record.removedNodes.forEach(node => visit(node, element => {observer.unobserve(element);storyObserver.unobserve(element)}))
    record.addedNodes.forEach(node => visit(node, watch))
   }
  })
  function sync() {
   changes.disconnect()
   observer.disconnect()
-  if (!motion.matches) return
+  storyObserver.disconnect()
+  if (!motion.matches) {
+   document.querySelectorAll('.awaiting').forEach(el=>el.classList.remove('awaiting'))
+   return
+  }
   roots.forEach(root => {
    visit(root, watch)
    changes.observe(root, {childList:true, subtree:true})

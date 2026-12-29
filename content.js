@@ -35,7 +35,7 @@ const posts = press[0].posts
 const classes = courses[5].schedule.classes
 const year = admissions[2].calendar
 const catalogue = [
- ['home','Trang chủ','Home',['trust','why','day','team','news','about','gallery']],
+ ['home','Trang chủ','Home',['trust','why','about','day','team','news','gallery']],
  ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','syllabus','clubs','journey','meals','kitchen','safety']],
  ['tuyen-sinh','Đăng ký và học phí','Registration and fees',['registration','fees','offers']],
  ['ho-tro','Hỗ trợ','Support',['calendar','request','parents']]
@@ -73,6 +73,25 @@ const reasons=[
  ['Chơi hứng khởi, học chủ động','Exploring through play','Khi đong nước hay nặn đất, con thử một ý tưởng, quan sát kết quả rồi tự tìm cách khác.','As children pour water or shape clay, they test an idea, watch what happens and try another way.'],
  ['Lớn lên theo nhịp riêng','Growing at their own pace','Thầy cô quan sát cách con chơi và giao tiếp để điều chỉnh hoạt động cho từng bạn.','Teachers watch how each child plays and communicates, then adapt activities to suit them.'],
  ['Lớn lên giữa thiên nhiên','Learning outdoors','Từ gieo hạt đến tưới cây, con học cách chờ đợi và chăm sóc một mầm xanh.','Planting seeds and watering them gives children a daily reason to practise patience and care.']
+]
+// Homepage story. The photo keys use the school's dayPhotos library.
+const reasonPhotos=['tuyen-sinh','chuong-trinh','classroom','tin-tuc']
+const schoolStory=[
+ ['Hành trình của Columbus bắt đầu với một ngôi sao dẫn đường. Ở trường, hành trình của mỗi bạn nhỏ bắt đầu từ những điều con tò mò.','A star guided Columbus across the sea. At school, each child’s journey begins with something they’re curious about.'],
+ ['Lấy cảm hứng từ Reggio Emilia, thầy cô để con đặt câu hỏi, thử ý tưởng và kể lại điều mình khám phá qua trò chơi, nghệ thuật và những câu chuyện cùng bạn.','Inspired by Reggio Emilia, our teachers give children time to ask questions, test ideas and share discoveries through play, art and conversation.'],
+ ['Trên nền tảng Cambridge Early Years, mỗi con có một lộ trình riêng để lớn lên tự tin, tử tế và có trách nhiệm.','With Cambridge Early Years as a foundation, each child follows a personal path towards confidence, kindness and responsibility.']
+]
+const missionOutcome=['Cùng gia đình, chúng tôi giúp con tự tin suy nghĩ, thích nghi và tìm niềm vui trên hành trình lớn lên.','Together, we help each child grow in confidence, think independently and adapt to change.']
+const missionSteps=[
+ ['Hiểu thế mạnh của con','Recognise strengths'],
+ ['Cùng gia đình lập kế hoạch','Plan with families'],
+ ['Nuôi dưỡng tính tự lập','Nurture independence']
+]
+const valueSymbols=[
+ ['star','Ngôi sao dẫn lối','A guiding star','Lộ trình riêng','A personal path'],
+ ['book','Tri thức vượt sóng lớn','Knowledge to cross the waves','Cambridge Early Years','Cambridge Early Years'],
+ ['crown','Vương miện nhân cách','A crown of character','Tử tế và trách nhiệm','Kindness and responsibility'],
+ ['home','Ngôi nhà thứ hai','A second home','Yêu thương và gắn kết','Care and belonging']
 ]
 const zones=[
  ['Lớp học','Classrooms','Góc chơi theo chủ đề để con tự chọn và hoàn thành việc của mình.','Children choose an activity in a themed play area and see it through.','lop-hoc'],

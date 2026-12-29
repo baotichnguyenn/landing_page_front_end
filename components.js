@@ -89,9 +89,7 @@ function trust(){
  <div class="marquee"><div>${logos}</div><div aria-hidden="true">${logos}</div></div>`)
 }
 function why(){
- return section('why',`<div class="split">${photo('kids-run',pair(album[0].slice(1)))}<div>${heading('why')}
- ${map(reasons,(x,i)=>fold(pair(x),'<p>'+pair(x.slice(2))+'</p>',i===0))}
- ${link('about',tr('Tầm nhìn và giá trị','Vision and values'))}</div></div>`,'tint')
+ return section('why',heading('why')+reasonDeck()+link('about',tr('Tầm nhìn và giá trị','Vision and values')))
 }
 function dayBody(){
  const c=classes[state.room]
@@ -165,17 +163,22 @@ function news(){
 }
 
 function aboutSchool(){
- const values=english?en.values:about[1].blocks.map(b=>[b.title,b.text])
- return section('about',`<div class="split"><div>${heading('about')}<p>${tr(about[0].lead,'Little Explorers. Little Leaders.\n\nThe Columbus story begins with a star guiding a voyage. At this international preschool, Reggio Emilia and play-based learning encourage children to ask their own questions, build relationships and learn through purposeful play. The star stands for each child finding a direction. The crown represents confidence, kindness and responsibility. The waves are pages of a book, carrying children towards new discoveries.')}</p></div>
- <div id="values">${map(values,([title,text])=>fold(title,'<p>'+text+'</p>'))}</div></div>`)
+ return section('about',`<div class="schoolStory">
+  <div class="storyLead">${heading('about')}
+   <p class="motto" lang="en">Little Explorers. Little Leaders.</p>
+   ${map(schoolStory,line=>'<p>'+pair(line)+'</p>')}
+   ${link('day',pair(titles.day))}
+  </div>
+  ${principles()}
+ </div>`)
 }
 function arrows(key){
  return [-1,1].map((n,i)=>`<button class="circle" data-${key}="${n}" aria-label="${i?tr('Tiếp theo','Next'):tr('Trước đó','Previous')}">${i?'→':'←'}</button>`).join('')
 }
 // Each crossing swaps banks. The table also determines which chapters share a bank.
 const riverPlan=[
- ['trust',trust,1],['why',why,2],['day',day,3],['team',team],['news',news,4],
- ['about',aboutSchool,5],['gallery',()=>gallery()],['visit',invitation]
+ ['trust',trust,1],['why',why,2],['about',aboutSchool],['day',day,3],
+ ['team',team],['news',news,4],['gallery',()=>gallery(),5],['visit',invitation]
 ]
 const riverSections=new Map(riverPlan.map(([id],i)=>{
  const crossings=riverPlan.slice(0,i).filter(([, ,grade])=>grade)
