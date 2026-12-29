@@ -54,7 +54,7 @@ const darkChapters=new Set(['trust','team','news','gallery','visit','campuses','
 function section(id,body,style=''){
  const side=riverSections.get(id)
  const alongRiver=state.page===0&&side!==undefined
- return `<section class="chapter ${darkChapters.has(id)?'night':''} ${style==='tint'&&alongRiver?'':style} ${alongRiver?(side?'riverRight':'riverLeft'):''}" id="${id}" tabindex="-1">${alongRiver?bank(side):''}<div class="wrap">${body}</div></section>`
+ return `<section class="chapter ${darkChapters.has(id)?'night':''} ${style==='tint'&&alongRiver?'':style} ${alongRiver?(side?'riverRight':'riverLeft'):''}" id="${id}" tabindex="-1">${alongRiver?bank(side,id==='visit'):''}<div class="wrap">${body}</div></section>`
 }
 function choices(key,items,selected){
  return `<div class="choices">${map(items,(x,i)=>`<button data-${key}="${i}" aria-pressed="${selected===i}">${x}</button>`)}</div>`

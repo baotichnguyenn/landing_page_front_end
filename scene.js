@@ -170,7 +170,14 @@ function channel(path){
 
  </g>`
 }
-function bank(right){
+function bank(right,atShore=false){
+ // A shallow bend fits the short approach to the sea behind the invitation.
+ if(atShore)return `<svg aria-hidden="true" class="bank" viewBox="0 0 220 160" preserveAspectRatio="none">
+  ${channel('M104 -2C104 34 92 56 92 80S104 120 104 162')}
+  <path fill="var(--current)" d="M131 4Q110 95 133 151Q99 105 131 4Z"/>
+  <path fill="none" stroke="var(--foam)" stroke-width="3" stroke-linecap="round" d="M88 20l-5 22M75 99q0 10 4 18"/>
+ </svg>`
+
  return `<svg aria-hidden="true" class="bank ${right?'east':''}" viewBox="0 0 220 600" preserveAspectRatio="none">
  ${channel('M104 -3C104 124 39 183 98 306S104 499 104 603')}
  <path fill="var(--current)" d="M130 59C101 177 73 202 139 332Q162 400 109 494Q148 380 109 310C64 225 91 142 130 59Z"/>

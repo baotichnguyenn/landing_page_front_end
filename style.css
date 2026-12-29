@@ -24,12 +24,12 @@ main:focus{outline:none}
 /* The sky starts in the last chapter's breathing room. No overlay covers its controls. */
 body{
  --sky-depth:clamp(76px,7vw,118px);
- --sky-edge:#9ed6e8;--haze:#ffe8b6;--sea-mist:#b1cfe0;--cape:#6898b8;
+ --sky-edge:#9ed6e8;--harbour-haze:#ffe8b6;--sea-mist:#b1cfe0;--cape:#6898b8;
  --surf:#82cce6;--spindrift:#c0e5f6;--sea-light:#4e99bd;--sea-mid:#23517e;--sea-deep:#102542;
  --shore-sky:linear-gradient(to top,var(--sky-edge),transparent var(--sky-depth))
 }
 body:has(>header.night){
- --sky-edge:#274b6d;--haze:#806870;--sea-mist:#355e7d;--cape:#243e5d;
+ --sky-edge:#274b6d;--harbour-haze:#806870;--sea-mist:#355e7d;--cape:#243e5d;
  --surf:#4e81a2;--spindrift:#86bbdb;--sea-light:#2f6487;--sea-mid:#14365b;--sea-deep:#0b172c
 }
 main{background-image:var(--shore-sky)}
@@ -38,14 +38,17 @@ main>.chapter.tint:last-child:before{background:var(--wash)}
 main>.chapter.tint:last-child:after{display:none}
 
 /* The boat is positioned in document coordinates. Only the inner stage is relative. */
-footer{color:#fffbf0;--berth:clamp(118px,10.6vw,195px);--waterline:clamp(14px,1.4vw,26px)}
-.riverside footer{--berth:clamp(136px,12.8vw,230px);--waterline:clamp(30px,2.55vw,48px)}
+footer{color:#fffbf0}
+footer,#visit{--berth:clamp(118px,10.6vw,195px);--waterline:clamp(14px,1.4vw,26px)}
+.riverside :is(footer,#visit){--berth:clamp(136px,12.8vw,230px);--waterline:clamp(30px,2.55vw,48px)}
+.footContent,#visit{
+ --tower:clamp(102px,10vw,175px);--beacon-x:87%
+}
 .footContent{
- --tower:clamp(102px,10vw,175px);--beacon-x:87%;
  position:relative;padding-top:var(--berth);background:var(--sea-deep)
 }
 .harbour{position:absolute;inset:calc(-1 * var(--sky-depth)) 0 auto;height:calc(var(--sky-depth) + var(--berth));overflow:hidden;pointer-events:none;
- background:linear-gradient(transparent var(--sky-depth),var(--sky-edge) var(--sky-depth),var(--haze) calc(var(--sky-depth) + var(--waterline)),var(--sea-deep) 95%)}
+ background:linear-gradient(transparent var(--sky-depth),var(--sky-edge) var(--sky-depth),var(--harbour-haze) calc(var(--sky-depth) + var(--waterline)),var(--sea-deep) 95%)}
 .headlands,.sea,.mouth,.lighthouse,.lightshaft{position:absolute;display:block}
 .headlands{width:100%;height:calc(var(--waterline) + var(--sky-depth));top:1px}
 .riverside .headlands{mask-image:linear-gradient(90deg,transparent 11%,#000 21%)}

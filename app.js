@@ -235,6 +235,8 @@ function render(force=false){
   $('footer').innerHTML=footer(alongRiver)
   $('#main').classList.toggle('night',!!post)
   $('#main').innerHTML=post?`<article id="article" class="wrap">${link('news',tr('← Bảng tin','← News'))}<h1>${post.title}</h1><small>${post.meta}</small><p class="lead">${post.desc}</p>${map(post.body,x=>'<p>'+x+'</p>')}</article>`:destinations[page]()
+  // Use the one shared harbour behind the invitation, after the final river bank.
+  $('#visit')?.append($('.harbour'))
   // Native disclosure groups keep keyboard and screen reader behaviour.
   const groups=new Map()
   for(const panel of all('main details')){

@@ -99,7 +99,43 @@ main .chapter:is(.riverLeft,.riverRight){background:transparent;padding-block:cl
 
 }
 
-.riverside .chapter.invite{padding-block:clamp(68px,7vw,120px)}
+/* The invitation shares the shoreline, with room for the boat and beacon on either side. */
+main #visit.invite{
+ --sky-depth:clamp(108px,10vw,160px);
+ display:grid;grid-template-columns:100%;padding:0;background-image:none
+}
+main>.chapter:not(.night)+#visit.night:before{grid-row:1;margin-bottom:0}
+#visit .harbour,#visit .wrap{grid-area:2/1}
+#visit .harbour{
+ position:relative;inset:auto;height:auto;
+ background:linear-gradient(var(--midnight),var(--sky-edge) var(--sky-depth),var(--harbour-haze) calc(var(--sky-depth) + var(--waterline)),var(--sea-deep))
+}
+#visit .harbour:after{
+ content:"";position:absolute;inset:0;
+ mask-image:linear-gradient(transparent,#000 29% 75%,transparent);
+ background:linear-gradient(90deg,transparent 13%,#0b172c88 36% 65%,transparent 81%)
+}
+#visit .bank{height:calc(var(--sky-depth) + 1px);z-index:1}
+#visit .wrap{
+ position:relative;left:auto;right:auto;z-index:1;width:68%;
+ padding-block:clamp(52px,4.7vw,86px) clamp(64px,5.5vw,98px)
+}
+#visit h2{margin-bottom:22px;text-shadow:0 2px 8px #0b172c44}
+#visit .more{font-weight:600;text-shadow:0 1px 6px #0b172ccc}
+#visit .primary:hover{background:var(--cream);color:var(--midnight)}
+main:has(>#visit)+footer .footContent{padding-top:0}
+@media(max-width:760px){
+ #visit .wrap{width:75%;padding-block:42px 52px}
+ #visit h2{font-size:clamp(28px,5.1vw,36px)}
+ #visit .more{display:block;margin:5px auto 0;width:fit-content}
+ main #visit.invite{--sky-depth:114px;--tower:clamp(72px,16vw,98px);--beacon-x:90%}
+ #visit .harbour:after{background:linear-gradient(90deg,transparent 8%,#0b172c99 29% 69%,transparent 88%)}
+}
+@media(max-width:480px){
+ main #visit.invite{--sky-depth:143px}
+ #visit .wrap{padding-block:30px 44px}
+ #visit .primary{padding-inline:18px;font-size:15px}
+}
 .riverside #trust{padding-top:clamp(58px,5vw,120px)}
 @media(max-width:600px){
  .valley .academy{transform:translate(431px,-123px) scale(1.1)}

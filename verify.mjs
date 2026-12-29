@@ -67,7 +67,7 @@ for(let width of [1440,375,390,768,1024,1920]){
      if(document.documentElement.scrollWidth>innerWidth)errors.push('overflow')
      if(/undefined|\\[object Object\\]/.test(document.body.innerText))errors.push('bad text')
      if([...document.images].some(x=>x.complete&&!x.naturalWidth))errors.push('image')
-     if(!document.querySelector('footer .lighthouse')||!getComputedStyle(document.querySelector('main')).backgroundImage.includes('gradient'))errors.push('missing footer scene')
+     if(!document.querySelector($('#visit')?'#visit .lighthouse':'footer .lighthouse')||!getComputedStyle(document.querySelector('main')).backgroundImage.includes('gradient'))errors.push('missing footer scene')
      if($('#contact,#jobs,a[href="#contact"],a[href="#jobs"]'))errors.push('retired support section')
      if(location.hash==='#ho-tro'&&all('main>section').map(el=>el.id).join()!=='calendar,request,parents')errors.push('support order')
      if(location.hash==='#co-so'){
@@ -83,6 +83,14 @@ for(let width of [1440,375,390,768,1024,1920]){
       if(clubs.length!==entries.length||!entries.every(([title,body],i)=>clubs.some(tile=>
        tile.querySelector('span').textContent===title&&tile.querySelector('p').textContent===body&&tile.querySelector('img').src.endsWith(clubImages[i]))))errors.push('club artwork and copy')
       if(clubs.some(c=>c.scrollWidth>c.clientWidth+1))errors.push('club overflow')
+     }
+     if($('#visit')){
+      const art=$('#visit .harbour').getBoundingClientRect(),copy=$('#visit .wrap').getBoundingClientRect()
+      if(all('.harbour').length!==1||Math.abs(art.top-copy.top)>2||Math.abs(art.bottom-copy.bottom)>2||Math.abs(art.bottom-$('footer').getBoundingClientRect().top)>2||parseFloat(getComputedStyle($('.footContent')).paddingTop)>0)errors.push('shared invitation scene')
+      for(const link of all('#visit a')){
+       const r=link.getBoundingClientRect(),tower=$('#visit .lighthouse').getBoundingClientRect()
+       if(r.right>tower.left&&r.bottom>tower.top&&r.top<tower.bottom)errors.push('beacon overlap')
+      }
      }
      if(location.hash==='#home'){
       const images=all('#album .galleryTile img')

@@ -365,7 +365,7 @@ dd{color:var(--text)}
 
 
 
-.invite{text-align:center;padding-block:105px}
+.invite{text-align:center}
 .explore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .explore button{font-size:14px;line-height:1.35;border-bottom:3px solid transparent;padding-bottom:8px}
 .explore button:hover,.explore [aria-pressed=true]{border-color:var(--sun)}
