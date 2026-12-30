@@ -378,6 +378,8 @@ function bindRiver(){
  const observer=new ResizeObserver(measure)
  for(const {path} of courses)observer.observe(path.ownerSVGElement)
  observer.observe(document.querySelector('main'))
+ // Footer disclosures change the scroll limit independently of the river artwork.
+ observer.observe(document.querySelector('footer'))
  window.addEventListener('resize',measure)
  window.addEventListener('scroll',onScroll,{passive:true})
  measure()

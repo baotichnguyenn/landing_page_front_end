@@ -93,6 +93,10 @@ const valueSymbols=[
  ['crown','Vương miện nhân cách','A crown of character','Tử tế và trách nhiệm','Kindness and responsibility'],
  ['home','Ngôi nhà thứ hai','A second home','Yêu thương và gắn kết','Care and belonging']
 ]
+const choiceLabels={
+ room:['Lớp học','Class'],campus:['Cơ sở','Campus'],meal:['Ngày trong tuần','Weekday'],
+ leaf:['Chương trình học','Curriculum'],age:['Độ tuổi','Age group']
+}
 const zones=[
  ['Lớp học','Classrooms','Góc chơi theo chủ đề để con tự chọn và hoàn thành việc của mình.','Children choose an activity in a themed play area and see it through.','lop-hoc'],
  ['Thư viện','Library','Góc đọc sách song ngữ và những giờ kể chuyện.','Stories and shared reading in the bilingual book corner.','thu-vien'],

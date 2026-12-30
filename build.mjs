@@ -2,6 +2,7 @@ import './print.mjs'
 import { mkdirSync, readdirSync, copyFileSync } from 'node:fs'
 mkdirSync('dist/assets',{recursive:true})
 for(const name of ['index.html','syllabus-vi.html','syllabus-en.html','school.js','content.js','english.js','components.js','dining-art.js','footer-controls.js','booking.js','scene.js','timetable.js','app.js',
+ 'selection.js','selection.css','selectors.css','campus-controls.css','form-motion.css',
  'story.js','story.css','album.js','album.css','clubs.js','galleries.js','reveals.js','clubs.css','galleries.css','reveals.css',
  'style.css','scene.css','flow.css']){
   copyFileSync(name,'dist/'+name)

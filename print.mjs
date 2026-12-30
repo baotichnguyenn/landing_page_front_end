@@ -1,4 +1,4 @@
-﻿import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
 // Trusted, local catalogue only. Both print editions use the interactive book's entries.
@@ -11,7 +11,7 @@ for(const lang of ['vi','en']){
  ${items.map(([name,text])=>(name?'<h3>'+name+'</h3>':'')+'<p>'+text+'</p>').join('\n')}</section>`).join('\n')
  writeFileSync('syllabus-'+lang+'.html',`<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Columbus School</title>
- <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reveals.css">
+ <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="form-motion.css"><link rel="stylesheet" href="reveals.css">
  <script defer src="footer-controls.js"></script><script defer src="reveals.js"></script>
  <style>
  body{--head:0px}

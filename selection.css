@@ -1,0 +1,97 @@
+/* One moving surface per control. The active button stays in the keyboard order. */
+:root{--glide:380ms var(--ease)}
+:is(.choices,.explore,.calendarGrid){position:relative;isolation:isolate}
+:is(.choices,.explore,.calendarGrid,#links)[data-positioned]::before{
+ content:"";position:absolute;inset:0 auto auto 0;pointer-events:none;z-index:-1;
+ width:var(--slider-width);height:var(--slider-height);
+ transform:translate3d(var(--slider-x),var(--slider-y),0);
+ border-radius:var(--slider-radius,999px);background:var(--action)
+}
+.calendarGrid{--slider-radius:10px}
+.calendarGrid button[aria-pressed=true]{background:transparent;color:var(--on)}
+.calendarGrid button[aria-pressed=true]:enabled:is(:hover,:focus-visible){translate:0}
+#chosen,#clearDate{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+ background:var(--wash);color:var(--ink);padding:8px 15px;border-radius:24px;text-decoration:none
+}
+#clearDate{margin-left:8px;background:transparent;box-shadow:inset 0 0 0 1px var(--linecolor)}
+#chosen:hover,#clearDate:hover{background:var(--action);color:var(--on)}
+
+/* Navigation links still take the user to real page anchors. */
+#links{isolation:isolate}
+#links[data-positioned]::before{background:#365373;box-shadow:inset 0 0 0 1px #95d4f95c}
+#links .navitem>a{display:flex;align-items:center;min-height:44px;padding:0 0 0 13px}
+#links .navitem button{padding-right:8px;width:34px}
+#links .navitem:has([aria-current=page])>a{color:var(--action)}
+#links .navitem:has([aria-current=page])>button{color:var(--action)}
+#links .navitem>button:focus-visible{outline-offset:-3px;border-radius:20px}
+@media(min-width:1261px){
+ #links{position:relative;gap:clamp(3px,.45vw,10px)}
+ #links .navitem{white-space:nowrap}
+ #links .submenu{white-space:normal}
+ #links .navitem:last-child .submenu{right:0}
+}
+@media(min-width:1261px) and (prefers-reduced-motion:no-preference){
+ #links:has(.navitem:nth-child(-n+2)>a[aria-current])::before{translate:calc(-1 * var(--nav-shift,0px)) 0}
+ #links:has(.navitem:nth-child(n+3)>a[aria-current])::before{translate:var(--nav-shift,0px) 0}
+}
+@media(max-width:1260px){
+ #links .navitem>button{width:44px;padding:0}
+ #links .navitem>a{flex:1}
+ #links .submenu{padding-left:14px}
+}
+.localeSwitch,#footerMeta .localeSwitch{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;align-items:center;
+ font-size:13px;line-height:1.2;min-height:44px;width:82px;padding-inline:3px;
+ color:var(--ink);text-decoration:none;flex:none;border-radius:30px;font-weight:600;text-align:center
+}
+.localeSwitch::before,.localeSwitch::after{
+ content:"";position:absolute;inset:4px 0;border-radius:30px;z-index:-2;
+ background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff42
+}
+.localeSwitch::after{
+ inset:7px auto 7px 3px;z-index:-1;width:calc(50% - 3px);background:var(--action);box-shadow:none
+}
+html[lang=en] .localeSwitch::after{transform:translateX(100%)}
+html[lang=en] .localeSwitch span:last-child,html[lang=vi] .localeSwitch span:first-child{color:var(--on)}
+#footerMeta .localeSwitch:hover,.localeSwitch:hover{color:var(--cream)}
+.localeSwitch:hover::before{background:#ffffff20}
+@media(max-width:760px){#language.localeSwitch{width:68px;font-size:12px}}
+@media(max-width:360px){
+ #language.localeSwitch{width:60px}
+ header.night{gap:4px;padding-inline:2%}
+ header.night .primary{padding-inline:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(.choices,.explore,.calendarGrid,#links)[data-positioned]::before{
+  transition:transform var(--glide),width var(--glide),height var(--glide)
+ }
+ :is(.choices,.explore) button,.localeSwitch span{
+  transition:color .2s ease .06s,background-color .2s,transform .18s
+ }
+ .localeSwitch::after{transition:transform var(--glide)}
+ .localeSwitch::before{transition:background-color .2s}
+ #links .navitem svg{transition:rotate .26s var(--ease)}
+ #links .submenu{
+  transition:opacity .2s,transform .26s var(--ease),display .26s allow-discrete
+ }
+ #links .submenu[hidden]{opacity:0;transform:translateY(-6px);pointer-events:none}
+ @starting-style{#links .submenu:not([hidden]){opacity:0;transform:translateY(-6px)}}
+}
+@media(max-width:1260px) and (prefers-reduced-motion:no-preference){
+ #links{
+  transition:opacity .2s,transform .26s var(--ease),display .26s allow-discrete
+ }
+ #links:not(.open){opacity:0;transform:translateY(-8px);pointer-events:none}
+ @starting-style{#links.open{opacity:0;transform:translateY(-8px)}}
+ #links .submenu{
+  overflow:clip;interpolate-size:allow-keywords;height:auto;
+  transition:height .3s var(--ease),padding-bottom .3s var(--ease),opacity .23s,display .3s allow-discrete
+ }
+ #links .submenu[hidden]{height:0;padding-bottom:0}
+ @starting-style{#links .submenu:not([hidden]){height:0;padding-bottom:0}}
+}
+@media(forced-colors:active){
+ :is(.choices,.explore,.calendarGrid) [aria-pressed=true],#links [aria-current=page],
+ html[lang=en] .localeSwitch span:last-child,html[lang=vi] .localeSwitch span:first-child{outline:2px solid Highlight}
+}

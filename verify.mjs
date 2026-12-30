@@ -92,6 +92,8 @@ for(let width of [1440,375,390,768,1024,1920]){
        if(r.right>tower.left&&r.bottom>tower.top&&r.top<tower.bottom)errors.push('beacon overlap')
       }
      }
+     if(all('.choices,.explore').some(track=>!track.hasAttribute('data-positioned')||track.querySelectorAll('[aria-pressed=true]').length!==1))errors.push('selection state')
+     if(all('.choices button,.explore button,#language').some(el=>el.scrollWidth>el.clientWidth+2))errors.push('clipped choice')
      if(location.hash==='#home'){
       const images=all('#album .galleryTile img')
       if(images.length!==20||new Set(images.map(i=>i.src)).size!==20||images.filter(i=>i.offsetWidth).length!==(innerWidth<=760?5:20))errors.push('album grid')
@@ -409,6 +411,7 @@ await check('School holiday disabled', "document.querySelector('[data-date=\"202
 await js("all('[data-month]')[1].click()")
 await check('Navigate calendar',"state.month===8")
 await js("all('[data-month]')[0].click();$('[data-date]:enabled').click()")
+await check('Calendar highlights selected date', "!!$('.calendarGrid[data-positioned] button[aria-pressed=true]')")
 await check('Pick date', "state.date.startsWith('2027-01')&&$('#chosen').textContent.includes('January')")
 await js("$('#enquiry').elements.parent.value='Test';$('#enquiry').elements.phone.value='123';$('#enquiry').requestSubmit()")
 await check('Reject invalid phone',"$('#enquiry').elements.phone.getAttribute('aria-invalid')==='true'")
@@ -416,6 +419,22 @@ await js("$('#language').click()")
 await check('Form survives locale change',"!english&&$('#enquiry').elements.parent.value==='Test'&&$('#enquiry').elements.phone.value==='123'&&state.date.startsWith('2027')")
 await js("window.savedDraft='';openDraft=uri=>{window.savedDraft=uri};$('#enquiry').elements.phone.value='0900000000';$('#enquiry').requestSubmit()")
 await check('Email handoff intercepted locally', "window.savedDraft.startsWith('mailto:'+school.email)&&decodeURIComponent(window.savedDraft).includes('Test')&&$('#feedback').textContent.includes('gửi thư')")
+// Check motion during a change and the final alignment after rapid input.
+await go('co-so')
+await wait(450)
+await check('Moving surfaces on facilities controls', "all('.choices,.explore').every(t=>{const style=getComputedStyle(t,'::before');return style.transitionProperty.includes('transform')&&parseFloat(style.transitionDuration)>0})")
+await js("all('[data-zone]')[0].click()")
+await wait(430)
+await js("const firstZone=all('[data-zone]')[0];firstZone.focus();firstZone.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}))")
+await check('Keyboard moves down one amenity row', "state.zone===4&&document.activeElement===all('[data-zone]')[4]")
+await check('Amenity highlight glides', "$('.explore').getAnimations({subtree:true}).some(a=>a.transitionProperty==='transform')")
+await js("all('[data-zone]')[5].click();all('[data-zone]')[7].click();$('#campuses [data-campus][aria-pressed=false]').click()")
+await waitFor("!all('.choices,.explore').some(t=>t.getAnimations({subtree:true}).some(a=>a.transitionProperty==='transform'))")
+await check('Rapid selections land on the right buttons', `state.zone===7&&all('.choices,.explore').every(t=>{
+ const m=new DOMMatrix(getComputedStyle(t,'::before').transform)
+ const b=t.querySelector('[aria-pressed=true]')
+ return Math.abs(m.m41-b.offsetLeft)<1.1&&Math.abs(m.m42-b.offsetTop)<1.1
+})`)
 // Scroll through every route, including the long river, in view-height increments.
 for(const route of ['home','co-so','tuyen-sinh','ho-tro']){
  await go(route)
@@ -453,6 +472,7 @@ for(const route of ['home','co-so','tuyen-sinh','ho-tro']){
 await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
 await go('syllabus')
 await check('Reduced imagery and clubs', "!$('.mediaArrival')&&getComputedStyle($('.clubTile')).animationName==='none'&&getComputedStyle($('.clubSketch')).opacity==='1'")
+await check('Reduced selectors', "all('.choices,.explore').every(t=>parseFloat(getComputedStyle(t,'::before').transitionDuration)===0)")
 await check('Reduced book',"all('.spread:not([hidden])').length===1&&$('.bookNav').offsetHeight>0")
 await go('home')
 await check('Reduced deck and values', "!$('#why .awaiting,#about .awaiting')&&getComputedStyle($('.reasonCard')).transform==='none'&&getComputedStyle($('.principle')).opacity==='1'")

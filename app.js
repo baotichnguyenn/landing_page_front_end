@@ -39,7 +39,7 @@ function navigation(){
  <a href="#${id}" ${state.page===i?'aria-current="page"':''}>${tr(vi,en)}</a>
  <button data-toggle="${i}" aria-expanded="false" aria-controls="sub${i}" aria-label="${tr('Các mục','Sections')} · ${tr(vi,en)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
  <div class="submenu" id="sub${i}" hidden>${map(sections,key=>link(key,pair(titles[key]),''))}</div></div>`)}</nav>
- <button id="language" aria-label="${tr('Switch to English','Đổi sang tiếng Việt')}"><span class="${english?'':'selected'}">VI</span> / <span class="${english?'selected':''}">EN</span></button>
+ ${localeSwitch('language')}
  ${link('registration',tr('Tuyển sinh','Admissions'),'primary')}`
 }
 function collapse(){
@@ -53,10 +53,6 @@ function closeMenu(){
 }
 function updateBook(direction=0){
  if(!$('#book'))return
- const pill=$('.bookNav')
- pill.style.setProperty('--leaf',state.leaf)
- pill.style.setProperty('--col',state.leaf%2)
- pill.style.setProperty('--row',Math.floor(state.leaf/2))
  all('.spread').forEach((el,i)=>{
   el.hidden=state.leaf!==i
   if(!el.hidden&&!preference.matches&&direction&&el.animate){
@@ -64,7 +60,7 @@ function updateBook(direction=0){
   }
  })
  $('#bookCount').textContent=(state.leaf+1)+' / '+bookOrder.length
- all('[data-leaf]:is(button)').forEach((b,i)=>b.setAttribute('aria-pressed',i===state.leaf))
+ pressed('leaf',state.leaf)
  all('[data-turn]').forEach((b,i)=>b.setAttribute('aria-disabled',i?state.leaf===bookOrder.length-1:state.leaf===0))
 }
 function turn(i){
@@ -230,7 +226,11 @@ function render(force=false){
  const alongRiver=page===0&&!post
  document.body.classList.toggle('riverside',alongRiver)
  if(changed){
-  $('header').innerHTML=navigation()
+  if(!$('#links')||force)navbar.innerHTML=navigation()
+  else all('.navitem>a').forEach((link,i)=>{
+   if(i===state.page)link.setAttribute('aria-current','page')
+   else link.removeAttribute('aria-current')
+  })
   bindNavigation()
   $('footer').innerHTML=footer(alongRiver)
   $('#main').classList.toggle('night',!!post)
@@ -244,6 +244,7 @@ function render(force=false){
    if(!groups.has(parent))groups.set(parent,'info-'+groups.size)
    panel.setAttribute('name',groups.get(parent))
   }
+  bindSelections()
   bindSteps()
   bindRoster()
   bindDay()
@@ -282,7 +283,12 @@ function setLocale(fromFooter=false){
  if(replacement)scrollBy(0,replacement.getBoundingClientRect().top-offset)
 }
 function pressed(key,i){
- all('button[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset[key])===i))
+ const tracks=new Set()
+ all('button[data-'+key+']').forEach(button=>{
+  button.setAttribute('aria-pressed',Number(button.dataset[key])===i)
+  tracks.add(button.parentElement)
+ })
+ tracks.forEach(alignSelection)
 }
 function refreshCampusGalleries(){
  $('#campusGallery').innerHTML=schoolGallery('campus')
@@ -301,7 +307,7 @@ document.addEventListener('click',event=>{
   const open=$('#links').classList.toggle('open')
   collapse()
   el.setAttribute('aria-expanded',open)
-  if(open)$('#links a').focus()
+  if(open){alignSelection($('#links'));$('#links a').focus()}
   return
  }
  if('toggle' in d){
@@ -345,6 +351,7 @@ document.addEventListener('click',event=>{
  if('month' in d){
   state.month+=Number(d.month)
   $('#month').innerHTML=monthView()
+  bindSelections()
   const b=all('[data-month]').find(b=>b.dataset.month===d.month&&!b.disabled)||$('[data-month]:enabled')
   b.focus({preventScroll:true})
  }
@@ -361,7 +368,7 @@ document.addEventListener('keydown',e=>{
   if(trigger){collapse();trigger.focus()}
   else if($('#links.open')){closeMenu();$('#menu').focus()}
  }
- if(e.target.closest('#book')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+ if(!e.defaultPrevented&&e.target.closest('#book')&&['ArrowLeft','ArrowRight'].includes(e.key)){
    e.preventDefault()
    if(e.target.closest('.spread'))$('#book').focus({preventScroll:true})
    turn(state.leaf+(e.key==='ArrowRight'?1:-1))

@@ -1,0 +1,85 @@
+/* Keep native form semantics, validation, keyboard navigation and mobile pickers. */
+#enquiry :is(input,textarea,select):hover{border-color:#38739b}
+#enquiry :is(input,textarea,select):focus{
+ border-color:var(--ink);box-shadow:0 0 0 4px #60c4f52b
+}
+#enquiry [aria-invalid=true]{border-color:#b73e1b;outline-color:#b73e1b}
+#enquiry [aria-invalid=true]:focus{box-shadow:0 0 0 4px #f18b6d38}
+#enquiry select{cursor:pointer}
+
+/* A single indicator contracts to a minus as each native disclosure opens. */
+main details>summary::after,.footToggle::after{
+ display:grid;flex:none;width:1.25em;height:1.25em
+}
+#main :is(details,#clubs .clubTile,#meals .ingredient)>summary::after,
+footer .footToggle[aria-expanded]::after{
+ content:"";background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);
+ background-position:center;background-repeat:no-repeat;background-size:.56em 2px,2px .56em
+}
+#main :is(details,#clubs .clubTile,#meals .ingredient)[open]>summary::after,
+footer .footToggle[aria-expanded=true]::after{background-size:.56em 2px,2px 0}
+@media(forced-colors:active){
+ #main :is(details,#clubs .clubTile,#meals .ingredient)>summary::after,footer .footToggle[aria-expanded]::after{content:"+";place-items:center}
+ #main :is(details,#clubs .clubTile,#meals .ingredient)[open]>summary::after,footer .footToggle[aria-expanded=true]::after{content:"−"}
+}
+@media(prefers-reduced-motion:no-preference){
+ #enquiry :is(input,textarea,select){
+  transition:border-color .2s,box-shadow .24s var(--ease,ease-out)
+ }
+ main :is(.primary,.circle,summary),#clearDate,.galleryViewer button,
+ footer :is(.footToggle,.channels summary,.channels a){
+  transition:background-color .22s,color .22s,border-color .22s,box-shadow .24s var(--ease,ease-out),transform .22s var(--ease,ease-out)
+ }
+ main .primary:active,.galleryViewer button:active{transform:scale(.97)}
+ #main :is(details,#clubs .clubTile,#meals .ingredient)>summary::after,footer .footToggle::after{
+  transition:background-size .3s var(--ease,ease-out),rotate .25s var(--ease,ease-out),background-color .25s,color .25s
+ }
+ /* The body height animation for main disclosures is defined in flow.css. */
+ .channels details::details-content{transition:content-visibility .18s allow-discrete}
+ .channels .contactPanel{
+  opacity:0;translate:0 5px;pointer-events:none;
+  transition:opacity .18s,translate .22s var(--ease,ease-out)
+ }
+ .channels details[open] .contactPanel{opacity:1;translate:0 0;pointer-events:auto}
+ @starting-style{.channels details[open] .contactPanel{opacity:0;translate:0 5px}}
+}
+@media(max-width:680px) and (prefers-reduced-motion:no-preference){
+ .footColumn .footLinks{
+  interpolate-size:allow-keywords;overflow:clip;height:auto;
+  transition:height .32s var(--ease,ease-out),padding-bottom .32s var(--ease,ease-out),opacity .22s,display .32s allow-discrete
+ }
+ .footColumn:has([aria-expanded=false]) .footLinks{
+  height:0;padding-bottom:0;opacity:0;pointer-events:none;interactivity:inert
+ }
+ @starting-style{.footColumn .footLinks{height:0;padding-bottom:0;opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){
+ main .primary:is(:hover,:active),main button:enabled:active,.galleryViewer button:active,footer .footToggle:active{transform:none}
+}
+
+/* Customizable selects use the browser's native top layer and option list. */
+@media(hover:hover) and (pointer:fine) and (forced-colors:none){
+ @supports (appearance:base-select) and selector(::picker(select)){
+  #enquiry select,#enquiry select::picker(select){appearance:base-select}
+  #enquiry select{align-items:center;gap:8px}
+  #enquiry select::picker-icon{color:var(--ink)}
+  #enquiry select:open::picker-icon{rotate:180deg}
+  #enquiry select::picker(select){
+   margin-block:6px;padding:5px;border:1px solid var(--linecolor);border-radius:15px;
+   background:var(--panel);color:var(--ink);box-shadow:0 8px 26px #12203a1c
+  }
+  #enquiry option{min-height:44px;padding:9px 12px;border-radius:10px;cursor:pointer}
+  #enquiry option:is(:hover,:focus-visible){background:var(--wash);outline-offset:-3px}
+  #enquiry option:checked{color:var(--on);background:var(--action)}
+  @media(prefers-reduced-motion:no-preference){
+   #enquiry select::picker-icon{transition:rotate .3s var(--ease,ease-out)}
+   #enquiry option{transition:background-color .18s,color .18s}
+   #enquiry select::picker(select){
+    opacity:0;translate:0 -5px;
+    transition:opacity .18s,translate .24s var(--ease,ease-out),display .24s allow-discrete,overlay .24s allow-discrete
+   }
+   #enquiry select:open::picker(select){opacity:1;translate:0 0}
+   @starting-style{#enquiry select:open::picker(select){opacity:0;translate:0 -5px}}
+  }
+ }
+}

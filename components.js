@@ -10,12 +10,16 @@ function footerColumn(id,label,body){
   <div id="foot-${id}" class="footLinks">${body}</div>
  </div>`
 }
+function localeSwitch(id){
+ return `<button type="button" class="localeSwitch" id="${id}" role="switch" aria-checked="${english}" aria-label="${tr('Tiếng Anh','English language')}">
+  <span aria-hidden="true">VI</span><span aria-hidden="true">EN</span></button>`
+}
 function footer(alongRiver=false,root=''){
  const sections=map(footerGroups,([id,label,keys])=>footerColumn(id,pair(label),
   map(keys,key=>`<a href="${root}#${key}">${pair(titles[key])}</a>`)))
  const language=tr('English','Tiếng Việt')
  const switcher=root?`<a href="syllabus-${english?'vi':'en'}.html#footerMeta">${language}</a>`:
-  `<button id="footLanguage" lang="${english?'vi':'en'}">${language}</button>`
+  localeSwitch('footLanguage')
  return `<div class="footContent">
  ${harbour(alongRiver)}
  <div class="footGrid">
@@ -57,7 +61,7 @@ function section(id,body,style=''){
  return `<section class="chapter ${darkChapters.has(id)?'night':''} ${style==='tint'&&alongRiver?'':style} ${alongRiver?(side?'riverRight':'riverLeft'):''}" id="${id}" tabindex="-1">${alongRiver?bank(side,id==='visit'):''}<div class="wrap">${body}</div></section>`
 }
 function choices(key,items,selected){
- return `<div class="choices">${map(items,(x,i)=>`<button data-${key}="${i}" aria-pressed="${selected===i}">${x}</button>`)}</div>`
+ return `<div class="choices" role="group" aria-label="${pair(choiceLabels[key])}">${map(items,(x,i)=>`<button data-${key}="${i}" aria-pressed="${selected===i}">${x}</button>`)}</div>`
 }
 function requestLink(purpose,label=pair(purposes[purpose]),campus){
  return `<a class="primary" href="#${purpose===1?'calendar':'request'}" data-purpose="${purpose}" ${campus===undefined?'':'data-campus="'+campus+'"'}>${label}</a>`

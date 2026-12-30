@@ -1,4 +1,4 @@
-﻿// The calendar publishes school dates, not live reservation inventory.
+// The calendar publishes school dates, not live reservation inventory.
 const months=year.months
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())
 const monthKey=m=>m.year+'-'+String(m.month).padStart(2,'0')
@@ -75,7 +75,8 @@ function selectDate(key){
  if(key&&!allowed(key))return
  clearError()
  state.date=key
- $('#month').innerHTML=monthView()
+ all('[data-date]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.date===key))
+ alignSelection($('.calendarGrid'))
  syncSelection()
  if(key)document.querySelector('[data-date="'+key+'"]').focus({preventScroll:true})
  else $('#chosen').focus()

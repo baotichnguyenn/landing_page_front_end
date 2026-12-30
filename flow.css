@@ -13,7 +13,7 @@ button[disabled],button[aria-disabled=true]{cursor:default;opacity:.48}
 button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0871a8;outline-offset:4px}
 .night :focus-visible,footer :focus-visible{outline-color:#ffdb80}
 .skip:focus{z-index:20;padding:12px}
-header,.navitem,nav,.between,.choices,.bookTools,.primary,.channels{display:flex;align-items:center}
+header,.navitem,nav,.between,.bookTools,.primary,.channels{display:flex;align-items:center}
 header{position:sticky;top:0;height:var(--head);z-index:10;gap:clamp(12px,1.3vw,30px);padding-inline:var(--page-inset);font-size:clamp(14px,1.02vw,17px);background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .brand img{width:clamp(141px,11vw,198px);height:auto;display:block}
 .night .brand img{content:url(assets/columbus-logo-horizontal-reversed.png)}
@@ -24,15 +24,12 @@ nav{margin:auto;gap:1.3vw}
 }
 .navitem{position:relative}
 .navitem>a{padding:10px 0;text-decoration:none}
-.navitem>a[aria-current]{text-decoration:underline;text-underline-offset:9px;text-decoration-color:var(--sun);text-decoration-thickness:3px}
 .navitem button{width:26px;height:44px}
 .navitem svg{width:14px;vertical-align:middle}
 .navitem [aria-expanded=true] svg{rotate:180deg}
 .submenu{position:absolute;top:100%;min-width:260px;max-height:65dvh;overflow:auto;padding:10px;background:var(--panel);border:1px solid var(--linecolor);border-radius:18px;box-shadow:0 8px 18px #0d2c7c12}
 .submenu a{display:block;padding:11px 12px;border-radius:10px;text-decoration:none;font-size:14px}
 .submenu a:hover,.submenu a:focus-visible{background:var(--wash);color:var(--ink)}
-#language{white-space:nowrap;min-height:44px;font-weight:400;font-size:14px}
-#language .selected{font-weight:600;text-decoration:underline;text-decoration-thickness:2px}
 #menu,.circle{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%}
 #menu{display:none;font-size:22px}
 .primary{display:inline-flex;background:var(--action);color:var(--on);padding:14px 25px;min-height:48px;border-radius:40px;text-decoration:none;line-height:1.35;justify-content:center;text-align:center;gap:12px}
@@ -65,7 +62,6 @@ main:has(> :is(#campuses,#registration,#calendar)){
   content:"";display:block;width:1.45em;height:6px;margin-top:.28em;
   border-radius:60% 40% 55% 45%;background:var(--page-accent);rotate:-2deg
  }
- & :is(.choices,.explore) button[aria-pressed=true]{border-color:var(--page-accent)}
  & summary:after{
   display:grid;place-items:center;flex:none;width:32px;height:32px;
   border-radius:50%;background:var(--accent-wash);color:var(--ink)
@@ -120,9 +116,6 @@ main summary:after{content:'+';font:24px/1 Be}
 main details[open]>summary:after{content:'−'}
 main details[open]>summary{color:var(--ink)}
 main details p{margin-top:0}
-.choices{flex-wrap:wrap;gap:6px 20px;margin:24px 0}
-.choices button{min-height:44px;padding:6px 0;border-bottom:3px solid transparent}
-.choices button:hover,.choices [aria-pressed=true]{border-color:var(--sun)}
 #article{max-width:810px;padding:60px 0 120px}
 #article h1{margin:28px 0}
 .lead{font-size:1.25rem}
@@ -198,7 +191,6 @@ main details p{margin-top:0}
 .teamCampus label:hover input:not(:checked)+span{background:var(--wash)}
 .teamCampus input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
- .teamCampus:before{transition:transform .23s var(--ease)}
  .teamCampus span{transition:color .16s,background-color .16s}
 }
 
@@ -366,17 +358,12 @@ dd{color:var(--text)}
 
 
 .invite{text-align:center}
-.explore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.explore button{font-size:14px;line-height:1.35;border-bottom:3px solid transparent;padding-bottom:8px}
-.explore button:hover,.explore [aria-pressed=true]{border-color:var(--sun)}
-.explore img{display:block;margin:0 auto 8px;width:42px;height:42px}
 .focusRoom{min-height:86px}
 .focusRoom h3{margin:0}
 .focusRoom p{margin:4px 0 0}
 .rooms,.domains{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px;margin:32px 0}
 .rooms{padding-left:20px;gap:8px 24px;margin:20px 0 24px;font-size:15px;line-height:1.5}
 #campuses .split{align-items:start;row-gap:16px}
-#campuses .choices{margin:0}
 #campusInfo h3{margin:0}
 #campusInfo p{margin:4px 0 8px}
 @media(min-width:981px){
@@ -399,12 +386,6 @@ dd{color:var(--text)}
  border:1px solid var(--linecolor);box-shadow:0 7px var(--wash),0 8px var(--linecolor)
 }
 .menuSheet h3{font:400 clamp(26px,2.2vw,36px)/1.25 Lora,serif}
-#meals .choices,#kitchen .choices{padding:4px;border-radius:36px;background:var(--wash);display:grid;gap:2px}
-#meals .choices{grid-template-columns:repeat(5,1fr);margin:20px 0 8px}
-#kitchen .choices{grid-template-columns:1fr 1fr;max-width:360px;border:1px solid var(--linecolor)}
-:is(#meals,#kitchen) .choices button{border:0;border-radius:32px;font-size:14px}
-:is(#meals,#kitchen) .choices button:hover{background:var(--accent-wash)}
-:is(#meals,#kitchen) .choices button[aria-pressed=true]{background:var(--action);color:var(--on)}
 .course{display:grid;grid-template-columns:clamp(58px,5.4vw,84px) 1fr;gap:16px;align-items:center;padding:15px 0}
 .course+.course{border-top:1px dashed var(--linecolor)}
 .course p{font-size:14px;line-height:1.55}
@@ -442,7 +423,6 @@ dd{color:var(--text)}
  .foodStory h3{font-size:18px}
  .foodStory p{font-size:14px}
  .menuSheet{padding:18px 14px;border-radius:24px}
- #meals .choices button{font-size:clamp(12px,3.4vw,14px)}
  .course{grid-template-columns:50px 1fr;gap:10px}
  #meals .ingredient summary{padding-left:14px;font-size:14px}
  .ingredient dt{font-size:12px}
@@ -458,25 +438,7 @@ dd{color:var(--text)}
 .spread>div{padding:clamp(22px,3.3vw,60px)}
 .spread>div+div{border-left:1px solid var(--linecolor)}
 .spread h3{font:clamp(28px,2.4vw,44px)/1.25 Lora}
-.bookNav .choices{
- display:grid;grid-template-columns:repeat(4,1fr);position:relative;isolation:isolate;
- gap:0;padding:5px;border-radius:42px;background:var(--wash);border:1px solid var(--linecolor)
-}
-.bookNav .choices:before{
- content:"";position:absolute;z-index:-1;left:5px;top:5px;width:calc((100% - 10px)/4);
- height:calc(100% - 10px);border-radius:36px;background:var(--action);
- translate:calc(var(--leaf,0)*100%) 0
-}
-.bookNav .choices button{border:none;padding:10px 6px;border-radius:32px;line-height:1.35;font-size:14px}
-.bookNav button[aria-pressed=true]{color:var(--on)}
-.bookNav button[aria-pressed=false]:hover{background:var(--accent-wash)}
-@media(max-width:850px){
- .bookNav .choices{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;border-radius:28px}
- .bookNav .choices:before{width:calc(50% - 5px);height:calc(50% - 5px);translate:calc(var(--col,0)*100%) calc(var(--row,0)*100%)}
- .bookNav .choices button{font-size:clamp(12px,3.4vw,14px)}
-}
 @media(prefers-reduced-motion:no-preference){
- .bookNav .choices:before{transition:translate .32s var(--ease)}
  main details::details-content{
   interpolate-size:allow-keywords;height:0;overflow:clip;opacity:0;
   transition:height .32s var(--ease),opacity .24s,content-visibility .32s allow-discrete
@@ -501,7 +463,6 @@ td:first-child{font-weight:600}
 .holiday{background:#fff1c7}.public{background:#fce3dc}.trip{background:#c9eefa}.event{background:#fdd56a}
 .calendarGrid button:disabled{text-decoration:line-through}
 .calendarGrid button:enabled:hover{outline:2px solid #2680aa}
-.calendarGrid [aria-pressed=true]{background:var(--action);color:var(--on)}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
 .legend span{font-size:13px;padding:4px 8px;border-radius:6px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14px}
@@ -509,7 +470,6 @@ label{font-weight:600;min-width:0}
 .full{grid-column:1/-1}
 input,textarea,select{font:400 16px Be;color:var(--ink);width:100%;min-width:0;background:var(--paper);border:1px solid #7b8da4;border-radius:10px;min-height:46px;margin-top:6px;padding:10px}
 textarea{resize:vertical}
-#clearDate{margin-left:12px;text-decoration:underline;min-height:44px}
 #feedback:empty{display:none}
 [aria-invalid=true]{outline:2px solid #cf5633}
 @media(prefers-reduced-motion:no-preference){
@@ -530,8 +490,6 @@ textarea{resize:vertical}
 }
 @media(max-width:980px){
  .split{grid-template-columns:1fr}
- #campuses .choices{justify-content:center}
- #campuses .explore{gap:10px 6px}
  .focusRoom{min-height:0}
  .photo{aspect-ratio:1.8}
  #registration .split>div{position:static}
@@ -555,7 +513,6 @@ textarea{resize:vertical}
  header{gap:6px}
  .brand img{width:clamp(92px,27vw,146px)}
  #menu{min-width:34px}
- #language{font-size:12px}
  header .primary{font-size:12px;padding:10px 12px}
  .board{grid-template-columns:1fr;gap:26px;padding:32px 20px;border-width:7px}
  .paper{padding:32px 20px 16px}
@@ -564,8 +521,6 @@ textarea{resize:vertical}
 
 
 
- .choices{gap:5px 16px}
- .choices button{font-size:14px}
  .primary+.more{display:block;margin:10px 0 0}
  .calendarGrid{gap:2px}
  .calendarGrid button{font-size:14px}
@@ -574,8 +529,6 @@ textarea{resize:vertical}
  .photo{aspect-ratio:1.32}
  .domains{grid-template-columns:1fr}
  .rooms{gap:10px;font-size:14px}
- .explore{gap:12px 6px}
- .explore button{font-size:12px}
 
  form{grid-template-columns:1fr}
 }
@@ -642,7 +595,6 @@ textarea{resize:vertical}
 .dayHead{flex:none}
 .dayHead h2{margin:0}
 .dayHead p{margin:10px 0}
-.dayHead .choices{margin:10px 0 18px;gap:4px clamp(16px,2vw,34px)}
 #dayBody{display:grid;grid-template-columns:1fr 1fr;gap:5%;min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}
 .dayPhoto{grid-column:2;grid-row:1;display:flex;flex-direction:column;text-align:center;min-height:0;justify-content:center;align-items:center}
 .dayCaption h3{margin:16px 0 0}
@@ -664,21 +616,17 @@ textarea{resize:vertical}
  .dayCaption{flex:1;font-size:14px}
  .dayCaption h3{font-size:16px;margin:0;text-wrap:balance}
  .dayFrames{width:44%;height:clamp(100px,19svh,200px)}
- .dayHead .choices{margin:7px 0 12px;gap:0 14px}
  .timeline li{padding:10px;gap:12px;font-size:15px}
  .timeline .spot{width:42px;height:42px;padding:6px}
  .dayHead p{font-size:14px;margin:6px 0}
 }
 @media(max-width:630px){
- .dayHead .choices{display:grid;grid-template-columns:repeat(3,1fr);column-gap:5px}
- .dayHead .choices button{font-size:clamp(12px,3.55vw,15px);min-height:40px}
  .dayHead h2{font-size:clamp(24px,6.8vw,34px)}
  .dayStage{padding-block:12px}
  .dayFrames{height:clamp(94px,15svh,142px)}
 }
 @media(max-height:710px){
  .dayHead p{display:none}
- .dayHead .choices{margin:4px 0 8px}
  .dayStage{padding-block:10px}
 }
 @media(prefers-reduced-motion:reduce){.timeline li,.dayFrames .photo{transition:none}}
@@ -694,8 +642,7 @@ body:has(>header.night){background:var(--midnight)}
 main{background-color:var(--cream)}
 main.night,main>.night,main>.chapter.night,.riverside main>.chapter.night{background-color:var(--midnight)}
 main>.night:last-child{background-image:var(--shore-sky);padding-bottom:calc(var(--sky-depth) + 42px)}
-header.night .navitem>a[aria-current]{text-decoration-color:var(--action)}
-.night .spot,.night .explore img{background:var(--cream);border-radius:50%;padding:6px}
+.night .spot{background:var(--cream);border-radius:50%;padding:6px}
 .night .calendarGrid button:disabled{opacity:.75}
 .night .steps li:before{box-shadow:inset 0 0 0 1px #96c3ff63}
 .night .steps li[aria-current]:before{box-shadow:0 0 0 4px #ffdb8066}
