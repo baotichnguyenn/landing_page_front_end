@@ -34,6 +34,12 @@ const organisations=[
 const posts = press[0].posts
 const classes = courses[5].schedule.classes
 const year = admissions[2].calendar
+const navigationPhotos={
+ home:'hero-kids-run.webp',
+ 'co-so':'hero-classroom.webp',
+ 'tuyen-sinh':'hero-tuyen-sinh.webp',
+ 'ho-tro':'hero-suc-khoe.webp'
+}
 const catalogue = [
  ['home','Trang chủ','Home',['trust','why','about','day','team','news','gallery']],
  ['co-so','Cơ sở vật chất và chương trình học','Facilities and syllabus',['campuses','syllabus','clubs','journey','meals','kitchen','safety']],

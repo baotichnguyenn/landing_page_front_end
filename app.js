@@ -6,51 +6,75 @@ let english=false
 try{ english=localStorage.getItem('columbus-language')==='en' }catch{}
 const state={page:-1,room:0,zone:0,campus:0,age:0,leaf:0,meal:0,month:initialMonth,date:'',purpose:1}
 const destinations=[homepage,facilities,registration,support]
-// Limit travel to the free space on either side of the desktop navigation.
+// The logo and page links share one side. Both admission actions stay visible at every width.
 const navbar=$('header')
-let navTravel=0,lastShift=0
-function spreadNavigation(){
- const shift=navTravel*Math.min(1,Math.max(0,scrollY/260))
- if(shift===lastShift)return
- lastShift=shift
- navbar.style.setProperty('--nav-shift',shift.toFixed(1)+'px')
-}
-function measureNavigation(){
- const links=$('#links')
- if(!links)return
- const style=getComputedStyle(links)
- navTravel=style.display==='flex'?Math.min(parseFloat(style.marginLeft),parseFloat(style.marginRight))*.82:0
- spreadNavigation()
-}
-const navObserver=new ResizeObserver(measureNavigation)
-function bindNavigation(){
- navObserver.disconnect()
- navObserver.observe(navbar)
- navObserver.observe($('#links'))
- measureNavigation()
-}
-window.addEventListener('scroll',spreadNavigation,{passive:true})
-
+let navTimer
 function navigation(){
- return `<a class="brand" href="#home" aria-label="Columbus School"><img src="assets/logo.svg" alt="Columbus School" width="193" height="54"></a>
- <button id="menu" aria-expanded="false" aria-controls="links" aria-label="${tr('Trình đơn','Menu')}">☰</button>
+ return `<a class="brand" href="#home" aria-label="Columbus School"><img src="assets/columbus-logo-horizontal-reversed.png" alt="Columbus School" width="193" height="54"></a>
+ <button id="menu" aria-expanded="false" aria-controls="links" aria-label="${tr('Trình đơn','Menu')}">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+ </button>
  <nav id="links" aria-label="${tr('Điều hướng chính','Main navigation')}">
  ${map(catalogue,([id,vi,en,sections],i)=>`<div class="navitem">
- <a href="#${id}" ${state.page===i?'aria-current="page"':''}>${tr(vi,en)}</a>
- <button data-toggle="${i}" aria-expanded="false" aria-controls="sub${i}" aria-label="${tr('Các mục','Sections')} · ${tr(vi,en)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
- <div class="submenu" id="sub${i}" hidden>${map(sections,key=>link(key,pair(titles[key]),''))}</div></div>`)}</nav>
+  <a href="#${id}" ${state.page===i?'aria-current="page"':''}>${tr(vi,en)}</a>
+  <button data-toggle="${i}" aria-expanded="false" aria-controls="sub${i}" aria-label="${tr('Các mục','Sections')} · ${tr(vi,en)}">
+   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </button>
+  <div class="submenu" id="sub${i}" hidden>
+   <div class="sectionLinks">${map(sections,key=>link(key,pair(titles[key]),''))}</div>
+   <div class="sectionPhoto"><img src="assets/${navigationPhotos[id]}" alt="" loading="lazy" decoding="async"></div>
+  </div>
+ </div>`)}
  ${localeSwitch('language')}
- ${link('registration',tr('Tuyển sinh','Admissions'),'primary')}`
+ </nav>
+ <div class="navActions">
+  <a href="#registration">${tr('Đăng ký<span>&nbsp;ngay</span>','Enroll Now')}</a>
+  <a href="#calendar" data-purpose="1">${tr('<span>Đặt lịch&nbsp;</span>học thử','Book a trial')}</a>
+ </div>`
 }
 function collapse(){
+ clearTimeout(navTimer)
  all('[data-toggle]').forEach(b=>b.setAttribute('aria-expanded',false))
  all('.submenu').forEach(x=>x.hidden=true)
+}
+function openSections(button){
+ collapse()
+ button.setAttribute('aria-expanded',true)
+ const panel=document.getElementById(button.getAttribute('aria-controls'))
+ panel.hidden=false
 }
 function closeMenu(){
  collapse()
  $('#links')?.classList.remove('open')
  $('#menu')?.setAttribute('aria-expanded',false)
 }
+function bindNavigation(){
+ for(const item of all('.navitem')){
+  item.onpointerenter=event=>{
+   if(event.pointerType!=='mouse'||$('#menu').offsetWidth)return
+   clearTimeout(navTimer)
+   const trigger=item.querySelector('button')
+   // Let keyboard users finish with a focused link in another panel.
+   if(trigger.getAttribute('aria-expanded')==='true'||document.activeElement.closest('.submenu'))return
+   navTimer=setTimeout(()=>{
+    if(!trigger.matches(':hover'))openSections(trigger)
+   },130)
+  }
+  item.onpointerleave=event=>{
+   if(event.pointerType!=='mouse'||$('#menu').offsetWidth)return
+   clearTimeout(navTimer)
+   if(!item.contains(document.activeElement))navTimer=setTimeout(collapse,180)
+  }
+ }
+}
+navbar.addEventListener('keydown',event=>{
+ const item=event.target.closest('.navitem')
+ if(!item||event.target.closest('.submenu')||event.key!=='ArrowDown')return
+ event.preventDefault()
+ openSections(item.querySelector('button'))
+ item.querySelector('.sectionLinks a').focus()
+})
+matchMedia('(max-width: 1260px)').addEventListener('change',closeMenu)
 function updateBook(direction=0){
  if(!$('#book'))return
  all('.spread').forEach((el,i)=>{
@@ -278,6 +302,11 @@ function setLocale(fromFooter=false){
  })
  if(data)for(const [k,v] of data)$('#enquiry').elements[k].value=v
  all('.footToggle').forEach((el,i)=>el.setAttribute('aria-expanded',expanded[i]))
+ if(!fromFooter&&$('#menu').offsetWidth){
+  $('#links').classList.add('open')
+  $('#menu').setAttribute('aria-expanded',true)
+  alignSelection($('#links'))
+ }
  $(fromFooter?'#footLanguage':'#language').focus({preventScroll:true})
  const replacement=nearest&&document.getElementById(nearest.id)
  if(replacement)scrollBy(0,replacement.getBoundingClientRect().top-offset)
@@ -311,10 +340,8 @@ document.addEventListener('click',event=>{
   return
  }
  if('toggle' in d){
-  const sub=$('#sub'+d.toggle),opening=sub.hidden
-  collapse()
-  el.setAttribute('aria-expanded',opening)
-  sub.hidden=!opening
+  if(el.getAttribute('aria-expanded')==='true')collapse()
+  else openSections(el)
   return
  }
  closeMenu()
@@ -327,6 +354,7 @@ document.addEventListener('click',event=>{
  }
  if('purpose' in d){
    state.purpose=Number(d.purpose)
+   if($('#enquiry'))$('#enquiry').elements.purpose.value=d.purpose
    if('campus' in d)state.campus=Number(d.campus)
  }
  if(el.matches('a')){
