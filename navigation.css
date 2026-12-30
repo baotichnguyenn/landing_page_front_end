@@ -17,7 +17,7 @@ header a{text-decoration:none}
 .brand img{display:block;width:clamp(140px,11vw,196px);height:auto}
 #menu{display:none}
 header svg{display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:14px}
-#links{position:relative;isolation:isolate;gap:clamp(3px,.42vw,9px);--slider-radius:7px}
+#links{position:relative;isolation:isolate;gap:clamp(3px,.42vw,9px);--slider-radius:7px;--menu-ink:#0d2c7c;--menu-highlight:#c9eefa}
 #links[data-positioned]::before{background:#b7d6ff12}
 .navitem{white-space:nowrap;color:#dae4f3}
 .navitem>a{min-height:44px;padding-left:11px;font-weight:400}
@@ -40,7 +40,7 @@ header svg{display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:rou
 .submenu{
  position:absolute;left:0;top:100%;z-index:2;display:grid;grid-template-columns:1.23fr 1fr;
  padding:14px;gap:14px;width:660px;max-height:calc(95dvh - var(--head));overflow:auto;
- background:#192d49;color:var(--cream);border:1px solid #90b0cf40;border-radius:14px;
+ color-scheme:light;background:var(--cream);color:var(--menu-ink);border:1px solid #0d2c7c26;border-radius:14px;
  box-shadow:0 22px 48px #06132945;white-space:normal
 }
 .navitem:nth-child(n+3) .submenu{left:auto;right:0}
@@ -49,7 +49,8 @@ header svg{display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:rou
  display:flex;align-items:center;min-height:44px;padding:10px 14px;
  font-size:15px;line-height:1.45;font-weight:400;border-radius:7px
 }
-.sectionLinks a:is(:hover,:focus-visible){background:#ffffff10;color:var(--action)}
+#links .sectionLinks a:is(:hover,:focus-visible){background:var(--menu-highlight);color:var(--menu-ink)}
+#links .sectionLinks a:focus-visible{outline-color:var(--menu-ink);outline-offset:-2px}
 .sectionPhoto{position:relative;min-height:170px;overflow:hidden;border-radius:8px}
 .sectionPhoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sub0 img{object-position:38% center}
@@ -71,10 +72,16 @@ header svg{display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:rou
  #links{
   display:none;position:absolute;inset:100% auto auto var(--page-inset);
   width:min(480px,100% - 2 * var(--page-inset));max-height:calc(100dvh - var(--head) - 12px);
-  overflow:auto;overscroll-behavior:contain;background:#192d49;border:1px solid #90b0cf40;
+  overflow:auto;overscroll-behavior:contain;color-scheme:light;background:var(--cream);border:1px solid #0d2c7c26;
   border-radius:0 0 16px 16px;box-shadow:0 22px 48px #06132945;padding:12px
  }
  #links.open{display:block}
+ #links[data-positioned]::before{background:var(--action)}
+ #links .navitem,#links .navitem>a:hover,#links #language{color:var(--menu-ink)}
+ #links .navitem:has([aria-expanded=true])>a{font-weight:600}
+ #links :focus-visible{outline-color:var(--menu-ink)}
+ #language::before{background:var(--pale-sky);box-shadow:inset 0 0 0 1px #0d2c7c42}
+ #language:hover::before{background:var(--menu-highlight)}
  .navitem{flex-wrap:wrap;white-space:normal}
  .navitem>a{flex:1;min-height:50px;padding:7px 0 7px 11px}
  .navitem button{width:46px;height:50px;padding:0}
@@ -84,7 +91,7 @@ header svg{display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:rou
   border:none;box-shadow:none;background:none;overflow:clip;padding:6px 0 12px
  }
  .sectionPhoto{grid-row:1;min-height:0;height:clamp(95px,16dvh,160px);margin-inline:8px}
- .sectionLinks a{font-size:14px;color:#d6e6f8;padding:9px 12px 9px 20px}
+ .sectionLinks a{font-size:14px;padding:9px 12px 9px 20px}
  #language{margin:8px 8px 0}
 }
 @media(max-width:600px){
